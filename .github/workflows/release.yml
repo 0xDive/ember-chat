@@ -51,4 +51,8 @@ jobs:
         run: |
           file="dist/ember-$VERSION.xpi"
           zip="dist/ember-$VERSION-chromium.zip"
-          gh release create "v$VERSION" "$file" "$file.sha256" "$zip" "$zip.sha256" --verify-tag --title "Ember $VERSION" --generate-notes
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release upload "v$VERSION" "$file" "$file.sha256"
+          else
+            gh release create "v$VERSION" "$file" "$file.sha256" "$zip" "$zip.sha256" --verify-tag --title "Ember $VERSION" --generate-notes
+          fi

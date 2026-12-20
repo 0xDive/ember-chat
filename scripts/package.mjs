@@ -12,8 +12,12 @@ const sign = mode === 'sign';
 const { version } = JSON.parse(readFileSync('package.json'));
 const manifest = JSON.parse(readFileSync('extension/manifest.json'));
 if (manifest.version !== version) throw Error('Version mismatch');
-if (sign && !(process.env.AMO_JWT_ISSUER && process.env.AMO_JWT_SECRET)) {
-  throw Error('Set AMO_JWT_ISSUER and AMO_JWT_SECRET before signing');
+function credential(name) {
+  const raw = (process.env[name] || '').trim();
+  const value = raw.replace(new RegExp('^' + name + '\\s*=\\s*'), '')
+    .replace(/^(['"])(.*)\1$/, '$2').trim();
+  if (!value || /\s/.test(value)) throw Error('Check the value of ' + name);
+  return value;
 }
 
 const files = new Set();
@@ -44,8 +48,10 @@ try {
   const env = {...process.env};
   if (sign) {
     args.push('--channel', 'unlisted', '--timeout', '900000');
-    env.WEB_EXT_API_KEY = env.AMO_JWT_ISSUER;
-    env.WEB_EXT_API_SECRET = env.AMO_JWT_SECRET;
+    env.WEB_EXT_API_KEY = credential('AMO_JWT_ISSUER');
+    env.WEB_EXT_API_SECRET = credential('AMO_JWT_SECRET');
+    if (env.WEB_EXT_API_KEY === env.WEB_EXT_API_SECRET)
+      throw Error('AMO issuer and secret must be different');
   } else args.push('--filename', 'ember' + suffix);
   const result = spawnSync(process.execPath, args, {env, stdio:'inherit'});
   if (result.status !== 0) throw result.error || Error('web-ext failed');
