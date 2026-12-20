@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "Ember"
+  },
+  "extDescription": {
+    "message": "Twitch and Kick chat, 7TV, BTTV, FFZ, user cards, moderation and polls."
+  },
+  "kickHintTitle": {
+    "message": "Ember for Kick: click to turn on"
+  }
+}

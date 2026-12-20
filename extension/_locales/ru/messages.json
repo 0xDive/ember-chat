@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "Ember"
+  },
+  "extDescription": {
+    "message": "Чат Twitch и Kick, 7TV, BTTV, FFZ, карточки пользователей, модерация и опросы."
+  },
+  "kickHintTitle": {
+    "message": "Ember для Kick: нажмите, чтобы включить"
+  }
+}

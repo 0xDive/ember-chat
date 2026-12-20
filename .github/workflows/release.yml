@@ -1,0 +1,48 @@
+name: Sign and release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ember-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check release tag
+        run: |
+          version=$(node -p "require('./package.json').version")
+          test "$(git rev-parse "v$version^{commit}")" = "$GITHUB_SHA"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm run build
+      - name: Sign with Mozilla
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: npm run sign
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ember-signed
+          path: dist/ember-${{ env.VERSION }}.xpi*
+          if-no-files-found: error
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file="dist/ember-$VERSION.xpi"
+          gh release create "v$VERSION" "$file" "$file.sha256" --verify-tag --title "Ember $VERSION" --generate-notes

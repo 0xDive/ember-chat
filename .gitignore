@@ -1,0 +1,14 @@
+node_modules/
+upstream/
+roster.*
+dist/
+.env
+.env.*
+*.pem
+*.key
+*.xpi
+*.zip
+web-ext-artifacts/
+*.log
+.vscode/
+.idea/

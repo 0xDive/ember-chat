@@ -1,0 +1,875 @@
+/* ── styles/page-00-base.css ── */
+
+
+/* Метка «стили расширения на месте» — по ней мир страницы замечает, что Firefox снял их при выгрузке
+ * расширения, и ставит свою копию (src/main/93_page_css.js). */
+:root {
+  --cpx-page-css: 1;
+}
+
+/* «Мозаика»: цвета — ТОЛЬКО корням наших вставок (.cpx-own), не :root Twitch (иначе их унаследовал бы весь
+ * документ страницы); основа поверхностей — та же, что у окон (styles/_mosaic.css; вставляет сборка). */
+.cpx-own {
+
+  --cpx-bg: #0a0a0c;
+  --cpx-ink: #ecebf1;
+  --cpx-secondary: #c9c8d2;
+  --cpx-ghost-hover: #141418;
+  --cpx-scroll: #3a3945;
+  --cpx-scroll-hover: #4a4955;
+  --cpx-separator: #26252c;
+  --cpx-switch-off: #26252c;
+  --cpx-switch-hover: #2e2d35;
+  --cpx-switch-on: #3a3942;
+  --cpx-muted: #8d8a99;
+  --cpx-faint: #6f6c7a;
+  --cpx-cell-off: #1c1b21;
+  --cpx-cell-dim: #36353e;
+  --cpx-cell-on: #d7d4df;
+  --cpx-lav: #b8a7f0;
+  --cpx-lav-ink: #d9cffd;
+  --cpx-panel-f: #0f0f12;
+  --cpx-panel-r: #1f1e24;
+  --cpx-well-f: #0b0b0d;
+  --cpx-well-r: #16151a;
+  --cpx-field-f: #0b0b0d;
+  --cpx-field-r: #5b5a66;
+  --cpx-field-r-hover: #6b6a78;
+  --cpx-raised-f: #1c1b21;
+  --cpx-raised-r: #2e2d35;
+  --cpx-tip-f: #1d1c22;
+  --cpx-tip-r: #36353c;
+  --cpx-acc-f: #2a2442;
+  --cpx-acc-r: #615596;
+  --cpx-bad-f: #261a1d;
+  --cpx-bad-r: #5a2f36;
+  --cpx-bad-ink: #ffd9dd;
+  --cpx-bads-f: #a3303b;
+  --cpx-bads-r: #f24d5c;
+  --cpx-rim-hot: #9a98a4;
+  --cpx-red: #f24d5c;
+  --cpx-red-ink: #ff8a95;
+  --cpx-green: #3fb950;
+  --cpx-green-ink: #85c79d;
+  --cpx-yellow: #e0b64a;
+  --cpx-mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  /* текстуры и кадры маски (готовые картинки сборки) — один раз на корне, правила ссылаются на них */
+  --cpx-tex-panel: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAFVBMVEX///////////////////////////9nSIHRAAAAB3RSTlMBAgQAAwYFby0LdwAAAcJJREFUeNotk4cBAyEMA93w/iPnzp8UngQXSRYRmRGV3dFZk/06sqsropuTiclis7kRS0zny8jnWfbF9HZNB1F1yT3mElmV02PhnGGp4v94LFSrtl6QbvR00YPobYtPuyOs5xVhSdUrvULwCIQutr2GhEy8pAn9NnZTbA3q8XmNJ+nQXwLnsQTy4Bi6/QcN0t65jFrY1UkiJXlYXc47c5SIP+mGgzTzpFEjCj8bWaGkdoKl1cTPycw1gaAIUg4cfGrwYk+okp6GsErJKnGUtUFzseP6CkUmmCAZIGef9qT0+pVRSuMbbCMqWPnhHKxz5ElIpHsK/cgCY83KPVRd6QgeZbpRxwmb/ritEnA8DqNObadMM7tvf3VutYOoOKlvSPwbJ81pPZ//nkghvac7uvIE9Jt7OjdUPF/tlE4U8rtRSUC/xJWut/oCQ6imUWoBRAClxm5NZrhzpYWQ7oMkcwM53wtf5p/9Tyvga2cvwrtm3hkK7Dne1EoTqLXpN6zJgJwL7OpfUeXiPAGKOsPoq5n8nOnViBu7NqCkEGZWBVSfm8UkIEgH9c7vWlizbr53TX3fzAWlCbW04zq/7qdNSUKTzg8XyAnGOMQpqgAAAABJRU5ErkJggg==");
+  --cpx-tex-spots: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC8AAAAvCAMAAABE+WOeAAAACVBMVEUAAAC4p/AAAAAxmy35AAAAA3RSTlMAFCN2v2L5AAAAIElEQVR42mNgGAWogHE0CEbBKBgFo2BkACY66hoFNAYAF1YABuxB9qIAAAAASUVORK5CYII=");
+  --cpx-tex-soft: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAADFBMVEX////////////////1pQ5zAAAABHRSTlMAAwECRsCIrgAAAVFJREFUeNpNUwmSwzAMkuD/f15xON220zi6QXhmB1yAw9EHuAPuQOZtsMNlvWuXj3Hvv8jYr5aDVOii7kvUi6UDLwVx+W00gH4XkT6XjXld9L9Kp3PUYi8OpC288/JMl67x2KLjMdTChc+HoOsMk/62rlCmxU4Pv/5UKbAghEEBR5txvHHxYKme6zD9VCZxCcO+6hdPHrmyaUaUWfrMDBvQ6jUmKCxs52PZVyfG0PHbcRstP0vwBa2ZS6nQi8AFvxXwLdg0FeoiRcuTCc+SGTqsGaID7isWUbmDN3Mcsa8y07RCXKh+UIrGzRYp7YUTry1C9FTtmvwCCcbAQXFl41VFa3aDZj47LvrcCu+ChbrhKtUCnPMpxc/iN3pmzcAvDXlUSWDpsQYZTc+7fmHR79Hfp7Qujk8ETdctsMgfAA+PtEO5fhfRpp8wPSXwKQvoBfwDp/gEuJS4dNoAAAAASUVORK5CYII=");
+  --cpx-tex-raised: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAD1BMVEX///////////////////+Rd1MVAAAABXRSTlMAAwIBBM0siGkAAAGFSURBVHjaPZOLFsMwCEJV/P9vHlzTrTvNo0oATZV/PVWaKTEdZW+Y+ln15MnXaT61Et8sqtaT8VKarBzj0a91kJ9h8K4CnJDeZCadiUPUGdoZgZ4LbCNyompLAqygpBabTjRtU0yaKUjmmsMWhgnxKRyywUTYvRAZpoR/X8wh4d7drP0loi5zDgZbFg94zjdBLU6YfeB9sJllOxz30A8oYp3dluswEGNeXWo9w+rZdwhvv6OVkwiNMny9dBQZUX3azMLoJvjZ3fMqdmnH3GGbGl8h6p1khjqg2qUSWBtr0BfsGIzvp27CtJmwl3/K3g80sXtRJwsiUe9WSjO89oK8UDU4sJTDdqUJlcD/aan7V44zKzYLuROYgoDiV8LntcX/R/eA5XGfduFeSFEulKcc2mvjR19HZ1JB2fYIhDoNdr1Ko0WdUrN0WtPeBEE6Gr5G5DrQ8q9b7Uyq0DQ35XP6opCLUKf2aXmuUIRjXe/6cI+d+67X3OXkdiq3RnjYV9y6fkpp9QM5LgWeuadVmgAAAABJRU5ErkJggg==");
+  --cpx-tex-hatch: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAFVBMVEX/eIL/////////eIL/eIL/eIL///+xp1G4AAAAB3RSTlMJAQALCggC9+GV3QAAAZ1JREFUeNpFU0cSAjEMc///k1EJcMjAJi6SLEdEJk51Z81WRuNM3uB7pwr/q+duELeRF1H8LeRc426Uj3fkMqeHMY7H/wwEs8aiRjTuoviLusxB/iKcb6yF3oOeuD/m6h05jj3jYi3WUO1CvTzjugrk8R41EOuDWOAIcswdcSU3YQcOYSFE5BITcsWpelP5g17z8lij49hXNbaPmjGvcF/7ct2fuHjPGujHJuJPfIghB2skbcA1wEEYRzxPb/3TRfz5jty79RzwTTzS6GEs6Qrs1CU5L9YFDvCMop7szW/xZBxrmn9Ijy+PJp7zTNc+4dl+ejRrXMlDQ47pXvaA8EOf45zCGpJkic/Kc8SS8l6LB/NiV+8nz/Bu79b8SnX6hFnzQk/G06PSZ18feZaayU/yrL1EnwZjyxyMNVan1rzgh6q/rude9C3xWiti1qw1m9acPY+3A8DF3TEm+bnEx7pAB+3ZeX80N/E5+Qd7ofm+vQofeRHvT9OT9+lF7Ya8J1+n/Gw/wafKQ197Eb71boFMfz2Feth37x3rEMvcB88XCnStQrvAAAAAAElFTkSuQmCC");
+  --cpx-tex-scan: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAACVBMVEUaGh8mJSxKSVTE4N+FAAAAA3RSTlP////6yOLMAAABAElEQVR42m1TCRLEMAgS/v/obQSvme00aU5BpBHvAUPfr5GYSTZ3761B7jBP5xjQ/O0yF+jb+WhCDR3GcYzFjI453F/H8+CRQwemAomBr9yEWCyyxzdnHjVPdc5m4sL8CCekUIjNWedCy07CdEodBRDPBiqc72q+dV3UUqZFXzSsdJKhqxAx1RiMhQDykOXosBVmbOVKWTozunVOf8SaMCMMl1bnulk0N2A0nXIcsugqF3UJV/TKhHHMUbocH9eOdJYBUtTJwZqmJdu9ZdsSDtveyxM8iNS00OGSQsUmeCK0WdN0LVrS4mDCQET/AuXOLhVG9ELdUDYpVhYF3s7SoR/xyQHeT2GBwwAAAABJRU5ErkJggg==");
+}
+
+.cpx-light .cpx-own {
+  /* Общая светлая палитра для трёх поверхностей. Подключать только на корнях расширения.
+ * Цветные изображения, пейнты, панель управления поверх видео и сам Twitch не перекрашиваем. */
+  color-scheme: light;
+  --cpx-bg: #f7f7f8;
+  --cpx-ink: #18181b;
+  --cpx-secondary: #373741;
+  --cpx-muted: #545461;
+  --cpx-faint: #636370;
+  --cpx-cell-off: #e4e4eb;
+  --cpx-cell-dim: #c9c9d4;
+  --cpx-cell-on: #6041b4;
+  --cpx-lav: #603cad;
+  --cpx-lav-ink: #4e289a;
+  --cpx-panel-f: #fff;
+  --cpx-panel-r: #d3d3de;
+  --cpx-well-f: #f3f3f7;
+  --cpx-well-r: #dddde6;
+  --cpx-field-f: #fff;
+  --cpx-field-r: #81818e;
+  --cpx-field-r-hover: #626271;
+  --cpx-raised-f: #fff;
+  --cpx-raised-r: #cfcfdc;
+  --cpx-tip-f: #fff;
+  --cpx-tip-r: #aaaab9;
+  --cpx-acc-f: #eee9ff;
+  --cpx-acc-r: #b6a4e7;
+  --cpx-bad-f: #ffeced;
+  --cpx-bad-r: #e5b3bb;
+  --cpx-bad-ink: #942038;
+  --cpx-bads-f: #a3303b;
+  --cpx-bads-r: #902330;
+  --cpx-rim-hot: #675891;
+  --cpx-red: #b51c34;
+  --cpx-red-ink: #a51d35;
+  --cpx-green: #12663b;
+  --cpx-green-ink: #116138;
+  --cpx-yellow: #875000;
+  --cpx-ghost-hover: #f1eff7;
+  --cpx-scroll: #aaaab7;
+  --cpx-scroll-hover: #828294;
+  --cpx-separator: #d6d6e0;
+  --cpx-switch-off: #d6d6df;
+  --cpx-switch-hover: #c8c8d5;
+  --cpx-switch-on: #c9baf0;
+  --cpx-tex-panel: none;
+  --cpx-tex-spots: none;
+  --cpx-tex-hatch: none;
+}
+
+/* ══ «Мозаика» — основа поверхностей (задание «Мозаика» §4–§5). Один источник для теневого слоя окон
+   (ui-00-base.css) и страниц расширения (pages-10-base.css): вставляет сборка (tools/mosaic.py).
+   Текстуры и кадры масок url(cpx-gen:…) — готовые картинки сборки (в браузере холстов нет).
+
+   ПОВЕРХНОСТЬ = .cpx-mz + форма + тон. Сам элемент НЕ обрезается: форму рисуют два псевдоэлемента
+   (::before — кромка 1 px, ::after — заливка с текстурой), оба с clip-path — выпадашки, кольца фокуса
+   и тень внутри не режутся. Позицию .cpx-mz не задаёт: у окон и всплывашек своя (fixed), обычным
+   элементам — position: relative в их правилах. Клетка --cpx-c: окна 8, средние всплывашки 6,
+   кнопки/поля/подсказки/тосты 4, чипы/вкладки/кнопки-значки 3, значки 2 (§4.1).
+
+   ФОРМЫ: .cpx-k1 (ступенька в клетку на углах), .cpx-k2 (лестница из двух клеток), .cpx-k21 (два угла
+   по 2 клетки, два по 1) — на calc(), без JS, край ровно по краю элемента при любой ширине. Окна —
+   .cpx-mzj: форма с выбоинами из JS (CPX.ui._.shape, 95_ui.js) в --cpx-mz-o / --cpx-mz-i; до расчёта —
+   запасная k2. Внутренний контур окна дети НЕ наследуют (у готовых форм он сброшен).
+
+   ТОНА: panel (окна), well (неинтерактивные колодцы), field (поля ввода), raised (кнопки, плашки),
+   tip (подсказки, меню, всплывашки), acc (выбранное, главное), bad / bads (опасное / одна красная
+   кнопка), ghost (только кромка), none (без подложки — псевдоэлементы не рисуются вовсе). Каждый тон задаёт заливку и кромку;
+   текстура — прямо в правиле его ::after (длинных строк в переменных нет).
+
+   ДВИЖЕНИЕ: .cpx-mz-in / .cpx-mz-out / .cpx-mz-tap — маска из клеток кадрами (steps(1, end): каждый кадр
+   держится целиком), классы ставит ядро (U.appear / U.vanish / U.tap). .cpx-mzb — наводимое: кромка
+   светлее сразу, чистым CSS, без вспышек (05.11). ══ */
+
+.cpx-mz { isolation: isolate; --cpx-c: 4px; --cpx-fill: transparent; --cpx-rim: transparent; --cpx-mz-o: none; }
+.cpx-mz::before,
+.cpx-mz::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.cpx-mz::before { background: var(--cpx-rim); clip-path: var(--cpx-mz-o); }
+.cpx-mz::after {
+  background-color: var(--cpx-fill);
+  background-repeat: repeat;
+  /* два слоя с разным шагом (32 и 47 клеток): общий узор повторяется через ~1500 клеток, решётки не видно */
+  background-size: calc(var(--cpx-c) * 32) calc(var(--cpx-c) * 32), calc(var(--cpx-c) * 47) calc(var(--cpx-c) * 47);
+  image-rendering: pixelated;
+  clip-path: var(--cpx-mz-i, var(--cpx-mz-o));
+}
+
+/* Готовые формы: заливка — та же формула на 1 px внутрь (ступени кратны клетке — ровно форма, сдвинутая
+   внутрь), поэтому кромка ровно 1 px. Внутренний контур окна не наследовать. */
+.cpx-k1,
+.cpx-k2,
+.cpx-k21,
+.cpx-mzj:not([data-cpx-shaped]) { --cpx-mz-i: initial; }
+.cpx-k1::after,
+.cpx-k2::after,
+.cpx-k21::after,
+.cpx-mzj:not([data-cpx-shaped])::after { inset: 1px; }
+.cpx-k1 {
+  --cpx-mz-o: polygon(0 var(--cpx-c), var(--cpx-c) var(--cpx-c), var(--cpx-c) 0, calc(100% - var(--cpx-c)) 0, calc(100% - var(--cpx-c)) var(--cpx-c), 100% var(--cpx-c), 100% calc(100% - var(--cpx-c)), calc(100% - var(--cpx-c)) calc(100% - var(--cpx-c)), calc(100% - var(--cpx-c)) 100%, var(--cpx-c) 100%, var(--cpx-c) calc(100% - var(--cpx-c)), 0 calc(100% - var(--cpx-c)));
+}
+.cpx-k2,
+.cpx-mzj:not([data-cpx-shaped]) {
+  --cpx-mz-o: polygon(0 calc(var(--cpx-c) * 2), var(--cpx-c) calc(var(--cpx-c) * 2), var(--cpx-c) var(--cpx-c), calc(var(--cpx-c) * 2) var(--cpx-c), calc(var(--cpx-c) * 2) 0, calc(100% - var(--cpx-c) * 2) 0, calc(100% - var(--cpx-c) * 2) var(--cpx-c), calc(100% - var(--cpx-c)) var(--cpx-c), calc(100% - var(--cpx-c)) calc(var(--cpx-c) * 2), 100% calc(var(--cpx-c) * 2), 100% calc(100% - var(--cpx-c) * 2), calc(100% - var(--cpx-c)) calc(100% - var(--cpx-c) * 2), calc(100% - var(--cpx-c)) calc(100% - var(--cpx-c)), calc(100% - var(--cpx-c) * 2) calc(100% - var(--cpx-c)), calc(100% - var(--cpx-c) * 2) 100%, calc(var(--cpx-c) * 2) 100%, calc(var(--cpx-c) * 2) calc(100% - var(--cpx-c)), var(--cpx-c) calc(100% - var(--cpx-c)), var(--cpx-c) calc(100% - var(--cpx-c) * 2), 0 calc(100% - var(--cpx-c) * 2));
+}
+.cpx-k21 {
+  --cpx-mz-o: polygon(0 calc(var(--cpx-c) * 2), var(--cpx-c) calc(var(--cpx-c) * 2), var(--cpx-c) var(--cpx-c), calc(var(--cpx-c) * 2) var(--cpx-c), calc(var(--cpx-c) * 2) 0, calc(100% - var(--cpx-c)) 0, calc(100% - var(--cpx-c)) var(--cpx-c), 100% var(--cpx-c), 100% calc(100% - var(--cpx-c) * 2), calc(100% - var(--cpx-c)) calc(100% - var(--cpx-c) * 2), calc(100% - var(--cpx-c)) calc(100% - var(--cpx-c)), calc(100% - var(--cpx-c) * 2) calc(100% - var(--cpx-c)), calc(100% - var(--cpx-c) * 2) 100%, var(--cpx-c) 100%, var(--cpx-c) calc(100% - var(--cpx-c)), 0 calc(100% - var(--cpx-c)));
+}
+
+
+
+/* Тона: заливка и кромка (переменные), текстура — в правиле ::after. */
+.cpx-t-panel { --cpx-fill: var(--cpx-panel-f); --cpx-rim: var(--cpx-panel-r); }
+.cpx-t-panel::after { background-image: var(--cpx-tex-panel), var(--cpx-tex-spots); }
+.cpx-t-well { --cpx-fill: var(--cpx-well-f); --cpx-rim: var(--cpx-well-r); }
+.cpx-t-well::after { background-image: var(--cpx-tex-soft); }
+.cpx-t-field { --cpx-fill: var(--cpx-field-f); --cpx-rim: var(--cpx-field-r); }
+.cpx-t-field::after { background-image: none; }
+.cpx-t-raised { --cpx-fill: var(--cpx-raised-f); --cpx-rim: var(--cpx-raised-r); }
+.cpx-t-raised::after { background-image: var(--cpx-tex-raised); }
+.cpx-t-tip { --cpx-fill: var(--cpx-tip-f); --cpx-rim: var(--cpx-tip-r); }
+.cpx-t-tip::after { background-image: var(--cpx-tex-raised); }
+.cpx-t-acc { --cpx-fill: var(--cpx-acc-f); --cpx-rim: var(--cpx-acc-r); }
+.cpx-t-acc::after { background-image: var(--cpx-tex-raised); }
+.cpx-t-bad { --cpx-fill: var(--cpx-bad-f); --cpx-rim: var(--cpx-bad-r); }
+.cpx-t-bad::after { background-image: var(--cpx-tex-hatch); }
+.cpx-t-bads { --cpx-fill: var(--cpx-bads-f); --cpx-rim: var(--cpx-bads-r); }
+.cpx-t-bads::after { background-image: var(--cpx-tex-raised); }
+/* ghost — без узора, только кромка raised (кнопка «Призрак», «Отмена» в подтверждениях). Заливка —
+   цветом окна, не прозрачная: кромку рисует ::before на всю форму, прозрачная заливка показала бы её
+   целиком (кнопка выглядела бы серой). */
+.cpx-t-ghost { --cpx-fill: var(--cpx-panel-f); --cpx-rim: var(--cpx-raised-r); }
+.cpx-t-ghost::after { background-image: none; }
+.cpx-mzb.cpx-t-ghost:hover:not(:disabled):not([aria-disabled="true"]) { --cpx-fill: var(--cpx-ghost-hover); }
+.cpx-t-none { --cpx-fill: transparent; --cpx-rim: transparent; }
+.cpx-t-none::before,
+.cpx-t-none::after { content: none; }
+
+
+.cpx-mzb { cursor: pointer; }
+.cpx-mzb:hover:not(:disabled):not([aria-disabled="true"]) { --cpx-rim: color-mix(in srgb, var(--cpx-rim-hot) 45%, var(--cpx-raised-r)); }
+.cpx-mzb.cpx-t-acc:hover:not(:disabled):not([aria-disabled="true"]) { --cpx-rim: #9d8ee0; }
+.cpx-mzb.cpx-t-bad:hover:not(:disabled):not([aria-disabled="true"]) { --cpx-rim: #a4515c; }
+.cpx-mzb.cpx-t-bads:hover:not(:disabled):not([aria-disabled="true"]) { --cpx-fill: #b8394a; --cpx-rim: #ff7a86; }
+
+/* Появление / исчезновение / нажатие — маска из клеток (плитка 16×16 клеток). Первый кадр уже
+   замаскирован (fill both), последний держится до снятия класса — пустого кадра нет ни в одну сторону. */
+
+
+/* Хвостик-лесенка (подсказка, всплывашка с клювиком): три полосы 12/8/4 px цвета кромки; заливку рисует
+   внутренняя часть на 1 px меньше. Сторону задаёт родитель (data-side). */
+.cpx-mz-tail {
+  position: absolute;
+  width: 12px;
+  height: 6px;
+  pointer-events: none;
+  background: var(--cpx-rim);
+  clip-path: polygon(0 0, 100% 0, 100% 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 6px, 4px 6px, 4px 4px, 2px 4px, 2px 2px, 0 2px);
+}
+.cpx-mz-tail::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: -1px;
+  height: 6px;
+  background: var(--cpx-fill);
+  /* та же лесенка шириной 10, поднятая на 1 px: перекрывает кромку окна в месте стыка */
+  clip-path: polygon(0 0, 100% 0, 100% 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 6px, 4px 6px, 4px 4px, 2px 4px, 2px 2px, 0 2px);
+}
+
+/* Загрузка — перебор клеток (§5.6), только пока грузится; крутилок и переливов нет.
+   .cpx-scan3 (ui.spinner) — значок 3×3 клетки: у каждой свой ритм steps(1) (500–1000 мс, свой сдвиг) —
+   как разбор логов. .cpx-skel (ui.skeleton, заглушки) — ряд клеток, по нему шагами сдвигается узор. */
+.cpx-scan3 {
+  display: inline-grid;
+  flex: none;
+  grid-template-columns: repeat(3, var(--cpx-sc, 4px));
+  grid-auto-rows: var(--cpx-sc, 4px);
+  gap: 1px;
+  vertical-align: middle;
+}
+.cpx-scan3 > i { display: block; background: var(--cpx-cell-dim); animation: cpx-scan-cell var(--cpx-d, 700ms) steps(1, end) var(--cpx-dl, 0ms) infinite; }
+.cpx-scan3 > i:nth-child(1) { --cpx-d: 640ms; --cpx-dl: -90ms; }
+.cpx-scan3 > i:nth-child(2) { --cpx-d: 900ms; --cpx-dl: -410ms; }
+.cpx-scan3 > i:nth-child(3) { --cpx-d: 770ms; --cpx-dl: -260ms; }
+.cpx-scan3 > i:nth-child(4) { --cpx-d: 520ms; --cpx-dl: -180ms; }
+.cpx-scan3 > i:nth-child(5) { --cpx-d: 1000ms; --cpx-dl: -630ms; }
+.cpx-scan3 > i:nth-child(6) { --cpx-d: 580ms; --cpx-dl: -40ms; }
+.cpx-scan3 > i:nth-child(7) { --cpx-d: 830ms; --cpx-dl: -520ms; }
+.cpx-scan3 > i:nth-child(8) { --cpx-d: 690ms; --cpx-dl: -330ms; }
+.cpx-scan3 > i:nth-child(9) { --cpx-d: 950ms; --cpx-dl: -720ms; }
+@keyframes cpx-scan-cell { 50% { background: var(--cpx-cell-on); } }
+.cpx-skel {
+  display: block;
+  height: 8px;
+  background-color: var(--cpx-cell-off);
+  background-image: var(--cpx-tex-scan);
+  background-size: 288px 288px;
+  image-rendering: pixelated;
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 7px, transparent 7px 9px);
+  mask: repeating-linear-gradient(90deg, #000 0 7px, transparent 7px 9px);
+  animation: cpx-scan 700ms steps(5, end) infinite;
+}
+@keyframes cpx-scan { to { background-position: 45px 45px; } }
+
+
+.cpx-no-appear .cpx-mz-in,
+.cpx-no-appear .cpx-mz-out,
+.cpx-no-appear .cpx-mz-tap { animation: none !important; }
+
+/* Меньше движения — всё мгновенно, без масок. */
+@media (prefers-reduced-motion: reduce) {
+  .cpx-mz-in,
+  .cpx-mz-out,
+  .cpx-mz-tap,
+  .cpx-scan3 > i,
+  .cpx-skel { animation: none !important; }
+}
+
+/* Высокая контрастность Windows: псевдоэлементы-поверхности прячем, у поверхности — системная рамка,
+   иначе окна сольются со страницей. */
+@media (forced-colors: active) {
+  .cpx-mz:not(.cpx-t-none) { border: 1px solid CanvasText; background: Canvas; }
+  .cpx-mz::before,
+  .cpx-mz::after,
+  .cpx-mz-tail { display: none; }
+}
+
+/* ── styles/page-50-emotes.css ── */
+
+/* По щелчку — окно смайлика (58_emote_tooltip) или карточка Twitch: рука, как у Twitch. */
+.cpx-em {
+  display: inline-grid;
+  position: relative;
+  vertical-align: middle;
+  margin: 0;
+  line-height: 0;
+  cursor: pointer;
+}
+.cpx-em > img {
+  grid-area: 1 / 1;
+  place-self: center;
+}
+img.cpx-em-img {
+  display: block;
+  max-width: none;
+  border: 0;
+  -webkit-user-drag: none;
+}
+img.cpx-em-zw {
+  pointer-events: none;
+}
+/* Смайлик Twitch по щелчку открывает свою карточку — подсветка при наведении, как у Twitch. */
+.cpx-em-tw {
+  min-width: calc(28px * var(--cpx-emk, 1));
+  min-height: calc(28px * var(--cpx-emk, 1));
+  cursor: pointer;
+  border-radius: var(--border-radius-medium, 4px);
+}
+.cpx-em-tw:hover {
+  background: var(--color-background-interactable-alpha-active, rgba(83, 83, 95, 0.38));
+}
+/* «Отступ смайликов» (chat.emoteGap, как Emote Spacing у 7TV; --cpx-emgap — page-40-chat.css): только в колонке
+ * чата, только сверху и снизу. Меньше нуля — смайлик заходит на соседние строки. */
+.cpx-chat .cpx-em {
+  margin-block: var(--cpx-emgap, 0px);
+}
+/* «Размер смайликов» (emotes.size, 57_emote_render): эмодзи — во столько же раз крупнее текста; не «По умолчанию» — по
+ * центру строки, как смайлики. При «По умолчанию» вид прежний. */
+.cpx-emoji {
+  font-size: calc(1em * var(--cpx-emk, 1));
+}
+html.cpx-emk .cpx-emoji {
+  vertical-align: middle;
+  line-height: 1;
+}
+/* «Увеличенный» смайлик (награда Twitch): 112×112, без отрицательных полей. */
+.cpx-em-giant,
+.cpx-chat .cpx-em-giant {
+  margin: 0;
+}
+
+/* ── styles/page-55-effects.css ── */
+/* Эффекты смайликов — стили к src/main/55_effects.js (перенос НАШЕГО chat/web/styles/effects.css).
+ * Анимируются ТОЛЬКО transform и filter (hue-rotate у радуги и вечеринки) — работа видеокарты,
+ * без перерасчёта раскладки. Ключевые кадры движения собирает модуль (по сочетанию эффектов). */
+
+/* Картинка заполняет отведённое эффектом место ЦЕЛИКОМ — растягивается, как у клиента
+ * («w!» — вчетверо шире). */
+.cpx-fx > img:not(.cpx-em-zw) {
+  max-width: none;
+  object-fit: fill;
+}
+/* Наложенный слой стопки растягивается вместе с основой (55_effects: scaleLayer). */
+.cpx-fx > img.cpx-em-zw {
+  max-width: none;
+  object-fit: fill;
+}
+
+/* Поворот/зеркало. Во время анимации её кадры перекрывают это значение, а без анимации остаётся
+ * именно оно — неподвижный вид эффекта. */
+.cpx-fx-tf {
+  transform: var(--cpx-fx-still, none);
+}
+
+/* «Проклятый», «гипер» и неподвижная часть вечеринки/радуги. */
+.cpx-fx-color {
+  filter: var(--cpx-fx-filter, none);
+}
+
+.cpx-fx-anim {
+  animation-name: var(--cpx-fx-an);
+  animation-duration: var(--cpx-fx-ad);
+  animation-timing-function: linear;
+  animation-delay: var(--cpx-fx-delay, 0ms);
+  animation-iteration-count: infinite;
+}
+
+/* Бегущая дорожка (ffzSlide): полоса из двух копий картинки едет влево на одну ширину за
+ * 500 мс и повторяется без шва. Сама картинка остаётся на месте невидимой — держит раскладку. */
+.cpx-fx-strip {
+  overflow: hidden;
+}
+.cpx-fx-strip > img:not(.cpx-em-zw) {
+  visibility: hidden;
+}
+.cpx-fx-strip::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 200%;
+  height: 100%;
+  background: var(--cpx-fx-src) 0 0 / 50% 100% repeat-x;
+  animation: cpx-fx-strip 500ms linear infinite;
+  animation-delay: var(--cpx-fx-sdelay, 0ms);
+}
+@keyframes cpx-fx-strip {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Экономия (класс на любом предке) и «меньше движения» в системе: движения нет, вид остаётся. */
+.cpx-noanim .cpx-fx-anim,
+.cpx-noanim .cpx-fx-strip::before {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cpx-fx-anim,
+  .cpx-fx-strip::before {
+    animation: none;
+  }
+}
+
+/* ── styles/page-58-tooltip.css ── */
+/* Подсказка при наведении на наши смайлики и бейджи (src/main/58_emote_tooltip.js) — вид «Мозаики», как у
+ * подсказок наших окон (задание §8.2): тон tip, форма k1, хвостик-лесенка к якорю; в теме расширения.
+ * Смайлик: крупная картинка, имя, «Смайлик 7TV канала», «Автор: …», эффекты лавандой через «·», строка
+ * для повтора моноширинным — в плашке well. Шрифт — Twitch. */
+.cpx-etip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 100000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  max-width: 340px;
+  padding: 10px 13px 11px;
+  --cpx-c: 4px;
+  color: var(--cpx-ink);
+  font: 600 12.5px/1.35 var(--font-base, Inter, Roobert, "Helvetica Neue", Helvetica, Arial, sans-serif);
+  text-align: center;
+  pointer-events: none;
+}
+.cpx-etip:not(.cpx-etip-on) { visibility: hidden; }
+.cpx-etip > .cpx-mz-tail { left: var(--cpx-tail-x, calc(50% - 6px)); }
+.cpx-etip[data-side="top"] > .cpx-mz-tail { bottom: -6px; }
+.cpx-etip[data-side="bottom"] > .cpx-mz-tail { top: -6px; rotate: 180deg; }
+.cpx-etip-pic {
+  display: inline-grid;
+  margin-bottom: 5px;
+  line-height: 0;
+}
+.cpx-etip-pic > img {
+  grid-area: 1 / 1;
+  place-self: center;
+  max-width: 336px;
+  max-height: 112px;
+}
+.cpx-etip-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.cpx-etip-line {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--cpx-muted);
+}
+.cpx-etip-fx {
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--cpx-lav-ink);
+}
+
+.cpx-etip-line,
+.cpx-etip-fx { max-width: 100%; overflow-wrap: anywhere; }
+
+.cpx-etip--card { pointer-events: auto; z-index: 99999; }
+.cpx-etip-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-self: stretch;
+  min-width: 230px;
+  margin-top: 1px;
+}
+.cpx-etip-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+}
+.cpx-etip-row__pic {
+  flex: none;
+  width: 44px;
+  height: 28px;
+  object-fit: contain;
+}
+.cpx-etip-row__t { flex: 1; min-width: 0; }
+.cpx-etip-row__n,
+.cpx-etip-row__s { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cpx-etip-row__n { font-size: 13px; font-weight: 700; }
+.cpx-etip-row__s { font-size: 11.5px; font-weight: 400; color: var(--cpx-muted); }
+.cpx-etip a.cpx-etip-go {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 26px;
+  margin-top: 7px;
+  padding: 0 11px;
+  --cpx-c: 3px;
+  color: var(--cpx-lav-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.cpx-etip a.cpx-etip-go--icon { flex: none; width: 26px; margin: 0; padding: 0; }
+.cpx-etip a.cpx-etip-go:hover,
+.cpx-etip a.cpx-etip-go:focus-visible { color: var(--cpx-ink); text-decoration: none; }
+.cpx-etip a.cpx-etip-go > svg { flex: none; }
+.cpx-etip-mono {
+  position: relative;
+  margin-top: 4px;
+  padding: 4px 8px;
+  --cpx-c: 3px;
+  font: 500 11.5px/1.3 ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  color: var(--cpx-ink);
+  overflow-wrap: anywhere;
+}
+
+/* ── styles/page-60-paints.css ── */
+/* Пейнты ников (src/main/60_paints.js): правила самих пейнтов модуль вставляет в свой лист
+ * стилей по одному на пейнт; здесь — только общее. Движение пейнтов ведёт сам модуль (не CSS-анимация): «меньше
+ * движения» в системе и .cpx-noanim на предке он учитывает сам — пейнт стоит неподвижно. */
+
+/* ── styles/page-62-badges.css ── */
+/* Сторонние бейджи и бейдж PLUS (src/main/62_badges.js) — на вид как бейджи Twitch:
+ * 18×18, по центру строки, отступ справа 3 px. */
+img.cpx-xb {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  max-width: none;
+  margin: 0;
+  margin-inline-end: 3px;
+  margin-bottom: 1.5px;
+  vertical-align: middle;
+  border: 0;
+  -webkit-user-drag: none;
+}
+/* FFZ: белый знак на цвете бейджа. */
+img.cpx-xb-colored {
+  border-radius: 2px;
+}
+
+/* ── styles/page-76-tabc.css ── */
+/* Лента перебора по Tab (src/main/76_input_tab.js) — общая для поля Twitch и поля Kick (вынесена из page-75-input.css 15.11). */
+/* Перебор по Tab (src/main/76_input_tab.js): лента вариантов над рамкой поля — подсказка «Мозаики», текущий —
+ * выделенной плашкой. Рамка поля у Twitch уже position: relative — лента встаёт над ней на всю ширину, в строку. */
+.cpx-tabc {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  --cpx-c: 4px;
+  color: var(--cpx-ink);
+  font: 600 12px/1.2 var(--font-base, Inter, Roobert, "Helvetica Neue", Helvetica, Arial, sans-serif);
+  overflow: hidden;
+}
+.cpx-tabc__it {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 150px;
+  height: 30px;
+  padding: 0 7px;
+  --cpx-c: 3px;
+  color: var(--cpx-muted);
+  cursor: pointer;
+}
+.cpx-tabc__it:hover { color: var(--cpx-ink); }
+.cpx-tabc__it--on { flex: none; max-width: 60%; color: var(--cpx-lav-ink); }
+.cpx-tabc__img { flex: none; width: auto; height: 22px; max-width: 66px; object-fit: contain; }
+.cpx-tabc__at { flex: none; color: var(--cpx-lav); }
+.cpx-tabc__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cpx-tabc__n { flex: none; margin-left: auto; padding: 0 5px 0 8px; color: var(--cpx-faint); font-variant-numeric: tabular-nums; }
+
+/* ── styles/page-78-emote-menu.css ── */
+/* Родная кнопка смайликов Twitch в поле ввода, пока открыто НАШЕ меню (79_emote_menu_ui.js):
+ * «нажата», как у Twitch при открытом родном окне, значок — лавандовый (наш акцент). Место и
+ * размер кнопки не трогаем — поле не сдвигается. */
+button[data-a-target="emote-picker-button"].cpx-emm-native--on {
+  background-color: var(--color-background-button-text-active, rgba(83, 83, 95, 0.55));
+  color: #b8a7f0;
+}
+button[data-a-target="emote-picker-button"].cpx-emm-native--on svg {
+  fill: currentColor;
+}
+
+/* BTTV (меню смайликов у него включено по умолчанию) прячет родную кнопку классом на .chat-input и
+ * ставит на её место свою #bttv-emote-picker-button-container. Пока включено НАШЕ меню
+ * (data-cpx-emm="on" на <html> — ставит 79_emote_menu_ui.js), возвращаем родную (у Twitch она
+ * inline-flex, 32×32 — место то же, поле не сдвигается) и прячем кнопку BTTV: щелчок — наше меню,
+ * Shift — окно Twitch, как без BTTV. Меню выключено — всё как сделал BTTV. Что BTTV есть — метка data-cpx-bttvbtn на
+ * <html> (ставит 79_emote_menu_ui.js). ⛔Без «.chat-input:has(…)»: с ним Chrome на каждую букву пересчитывал стили
+ * всего блока ввода (отзыв 06.11, FPS при наборе). */
+html[data-cpx-emm="on"][data-cpx-bttvbtn] .chat-input button[data-a-target="emote-picker-button"] {
+  display: inline-flex !important;
+}
+html[data-cpx-emm="on"] .chat-input #bttv-emote-picker-button-container {
+  display: none !important;
+}
+
+.tw-root--theme-light button[data-a-target="emote-picker-button"].cpx-emm-native--on { color: #603cad; }
+
+/* ── styles/page-94-panel.css ── */
+/* Кнопка настроек Ember в верхней панели Twitch (src/main/94_settings_panel.js). Обычно у кнопки
+ * классы соседней родной кнопки-значка и своих правил ей не нужно; здесь — только обёртка и запасной
+ * вид на случай, если родного образца не нашлось. */
+.cpx-navbtn { display: flex; align-items: center; flex: none; margin: 0 4px; }
+/* Узкое окно: панели Twitch не хватает места (меню пользователя уезжало за край) — настройки там
+ * доступны значком расширения и пунктом в меню шестерёнки чата. */
+@media (max-width: 559px) { .cpx-navbtn { display: none; } }
+.cpx-navbtn__fallback {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--color-fill-button-icon, #efeff1); cursor: pointer;
+}
+.cpx-navbtn__fallback:hover { background: var(--color-background-button-text-hover, rgba(83, 83, 95, 0.48)); }
+.cpx-navbtn__fallback:active { background: var(--color-background-button-text-active, rgba(83, 83, 95, 0.55)); }
+.cpx-navbtn__fallback:focus-visible { outline: 2px solid #b8a7f0; outline-offset: 1px; }
+/* Знак подписки PLUS на кнопке (94_settings_panel.js: plusIcon) — сам рисунок бейджа у ника, двумя масками
+ * (сняты с plus-badge-4x.png сервера): лицо — цветом значка кнопки (currentColor, как у родных значков панели),
+ * объём — тем же цветом приглушённо. Форма — как у бейджа, без перерисовки. */
+.cpx-navbtn__plus { position: relative; display: block; flex: none; width: 20px; height: 20px; }
+.cpx-navbtn__plus > i { position: absolute; inset: 0; background: currentColor; -webkit-mask: var(--cpx-pm) center / contain no-repeat; mask: var(--cpx-pm) center / contain no-repeat; }
+
+
+.cpx-navbtn__plus { transition: opacity 180ms ease; }
+.cpx-navbtn__ev { position: relative; display: block; flex: none; width: 20px; height: 20px; transition: opacity 180ms ease; }
+.cpx-navbtn__plus.cpx-navbtn__in,
+.cpx-navbtn__ev.cpx-navbtn__in { opacity: 0; }
+.cpx-navbtn__ev > i { position: absolute; inset: 0; background: var(--cpx-ev) center / contain no-repeat; pointer-events: none; }
+
+.cpx-navbtn__ev > .cpx-navbtn__ev-glow { inset: -4px; filter: blur(5px) saturate(1.5); opacity: 0.75; }
+/* Подсветка плеера заходит под «стекло» верхней панели: значку — тонкая тёмная кайма, чтобы он и его свечение не
+ * сливались со светом кадра. */
+html.cpx-amb-page .cpx-navbtn__ev > .cpx-navbtn__ev-img { filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.6)); }
+/* Светлая тема Twitch — свечение мягче (на светлом фоне яркий ореол — пятно). */
+html.tw-root--theme-light .cpx-navbtn__ev > .cpx-navbtn__ev-glow { filter: blur(4px) saturate(1.3); opacity: 0.5; }
+/* Кнопка-образец Twitch и её обёртки обрезают всё за своим кругом — свечение выходило диском. Нашей кнопке — не резать
+ * (на знак PLUS это не влияет: он внутри круга). */
+#cpx-navbtn button,
+#cpx-navbtn button * { overflow: visible !important; }
+
+/* ── styles/site-40-lines.css ── */
+/* Сайты (Kick): наши вставки в строки чата сайта (src/site/40_site_lines.js). Шрифт — шрифт самого сайта
+ * (наследуем); своё каждого сайта — kick-*.css. */
+
+/* Текст сообщения сайта, вместо которого стоит наша копия со смайликами 7TV. */
+[data-cpx-hide] {
+  display: none !important;
+}
+
+/* Наша копия текста — как текст сайта, перенос длинных слов. */
+.cpx-sbody {
+  word-break: break-word;
+}
+.cpx-sbody .cpx-em {
+  margin-inline: 1px;
+}
+
+/* Значки 7TV и PLUS перед ником — по центру строки, отступ до ника. */
+.cpx-sbadges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-end: 4px;
+  vertical-align: middle;
+  align-self: center;
+}
+.cpx-sbadges:empty {
+  display: none;
+}
+
+/* Подсказка смайлика — шрифтом сайта. */
+.cpx-etip {
+  font-family: inherit;
+}
+
+/* ── styles/kick-40-chat.css ── */
+/* Kick: своё в строках чата Kick (общее для сайтов — site-40-lines.css; src/kick/39_kick_site.js). Шрифт — шрифт самого
+ * Kick (наследуем). */
+
+/* Значки 7TV и PLUS перед ником — как значки Kick: размер — от шрифта чата Kick (18/13 em). */
+.cpx-sbadges > img.cpx-xb {
+  width: calc(1em * 18 / 13);
+  height: calc(1em * 18 / 13);
+  margin: 0;
+}
+
+/* Смайлик Kick в нашей копии — квадратная коробка, как у Kick (28/13 em от шрифта чата), картинка вписана. */
+.cpx-em-kick > img.cpx-em-img {
+  width: calc(var(--chatroom-font-size, 13px) * 28 / 13 * var(--cpx-emk, 1));
+  height: calc(var(--chatroom-font-size, 13px) * 28 / 13 * var(--cpx-emk, 1));
+  object-fit: contain;
+}
+/* Ссылка в нашей копии — как ссылка Kick. */
+/* «Размер смайликов» (emotes.size): смайлики самого Kick (строка без 7TV — её рисует Kick) — коробка от шрифта чата × k; у
+ * Kick она высотой в строку (1,2em), смайлик выходит за неё — растим и высоту, чтобы соседние строки не наезжали. Картинка
+ * у Kick одна, крупная — чётко и так. Только не «По умолчанию» (html.cpx-emk). */
+html.cpx-emk #chatroom-messages span[data-emote-id] {
+  width: calc(var(--chatroom-font-size, 13px) * 28 / 13 * var(--cpx-emk, 1)) !important;
+  height: calc(var(--chatroom-font-size, 13px) * 28 / 13 * var(--cpx-emk, 1)) !important;
+}
+html.cpx-emk #chatroom-messages span[data-emote-id] > div {
+  width: 100% !important;
+  height: 100% !important;
+}
+.cpx-klink {
+  text-decoration: underline;
+  color: inherit;
+}
+
+
+#quick-emotes-holder {
+  display: none !important;
+}
+
+/* Лента перебора по Tab (page-76-tabc.css) встаёт над рамкой поля Kick — рамке нужна точка отсчёта. */
+#chat-input-wrapper {
+  position: relative;
+}
+
+/* Кнопка нашего меню смайликов в рамке поля Kick (src/kick/79_kick_emm.js): классы — от кнопки Kick (у них display: flex —
+ * поэтому hidden — своим правилом). */
+.cpx-kemm[hidden] {
+  display: none !important;
+}
+.cpx-kemm > svg {
+  flex: none;
+}
+
+/* ── styles/kick-74-ambient.css ── */
+
+/* Подсветка плеера — общее для страниц Twitch и Kick (вынесено из page-74-ambient.css 15.11; подключают
+ * его через include файлы page-74-ambient.css и kick-74-ambient.css): регулятор, слои света, проявление кнопкой. */
+@property --cpx-amb-k {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* ── слои света ── */
+.cpx-amb-l {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+.cpx-amb-b { position: fixed; z-index: -1; }
+.cpx-amb-a { z-index: 0; }
+/* D — кинорежим: обёртка во всю колонку чата (обрезает поле), слоем под сообщениями (isolation у колонки — ниже) */
+.cpx-amb-dwrap { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+html.cpx-amb-shown .cpx-amb-l { opacity: 1; transition: opacity 900ms cubic-bezier(0.2, 0, 0, 1); }
+html.cpx-amb-hold .cpx-amb-l { opacity: 0 !important; transition: opacity 150ms ease !important; }
+
+/* переключили кнопкой — подпись «Мозаики»: крупные клетки 24 px (кадры масок m1…m5) */
+html.cpx-amb-pxin .cpx-amb-l,
+html.cpx-amb-pxout .cpx-amb-l {
+  --cpx-c: 24px;
+  -webkit-mask-size: calc(var(--cpx-c) * 16) calc(var(--cpx-c) * 16);
+  mask-size: calc(var(--cpx-c) * 16) calc(var(--cpx-c) * 16);
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+}
+html.cpx-amb-pxin .cpx-amb-l { animation: cpx-mz-in 300ms steps(1, end) both; }
+html.cpx-amb-pxout .cpx-amb-l { animation: cpx-mz-out 300ms steps(1, end) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cpx-amb-l,
+  html.cpx-amb-shown .cpx-amb-l { transition: none; }
+  html.cpx-amb-pxin .cpx-amb-l,
+  html.cpx-amb-pxout .cpx-amb-l { animation: none; }
+}
+
+html.cpx-amb-page { transition: --cpx-amb-k 450ms ease; }
+html.cpx-amb-page.cpx-amb-shown { --cpx-amb-k: 1; transition-duration: 700ms; }
+
+/* Основа под «стеклом» панелей — фон body (уходит на холст документа, рисуется ПОД слоем B). Основная область (плеер и
+ * чат) — в непрозрачной обёртке Kick того же цвета: B под ней не виден, двойного света нет. */
+html.cpx-amb-page body { background-color: color-mix(in srgb, #070709 calc(var(--cpx-amb-k) * 100%), rgb(9, 11, 15)) !important; }
+
+/* A: колонка с плеером — свой слой с тёмной основой; свет — ПОД её содержимым (иначе лёг бы на текст описания). */
+html.cpx-amb-page main {
+  isolation: isolate;
+  background-color: color-mix(in srgb, #070709 calc(var(--cpx-amb-k) * 100%), transparent);
+}
+.cpx-kamb-page {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* C: чёрные подложки плеера Kick лежат над слоем полос — прозрачны, пока свет виден (рамка под ними остаётся чёрной). */
+html.cpx-amb-shown #injected-channel-player,
+html.cpx-amb-shown #injected-channel-player > div {
+  background-color: transparent !important;
+}
+
+/* ── «стекло» верхней и левой панелей — как на Twitch (page-74-ambient.css): без света ровно цвета Kick (rgba подобран над
+   основой #070709), свет проходит: верх — 50 %, левая — 40 % и 60 % у края к плееру (кромка 12 px). Текст — с лёгкой тёмной
+   обводкой: на ярком свете белый текст иначе терял бы контраст. ── */
+html.cpx-amb-page nav.fixed.top-0 {
+  background-color: color-mix(in srgb, rgba(11, 15, 21, 0.5) calc(var(--cpx-amb-k) * 100%), rgb(9, 11, 15)) !important;
+  text-shadow: 0 0 2px rgba(0, 0, 0, calc(0.5 * var(--cpx-amb-k))), 0 1px 2px rgba(0, 0, 0, calc(0.45 * var(--cpx-amb-k)));
+}
+html.cpx-amb-page nav.fixed.top-0 input { text-shadow: none; }
+html.cpx-amb-page #sidebar-wrapper {
+  background: linear-gradient(to left, color-mix(in srgb, rgba(12, 17, 24, 0.4) calc(var(--cpx-amb-k) * 100%), rgb(9, 11, 15)) 0, color-mix(in srgb, rgba(10, 14, 19, 0.6) calc(var(--cpx-amb-k) * 100%), rgb(9, 11, 15)) 12px) !important;
+  text-shadow: 0 0 2px rgba(0, 0, 0, calc(0.5 * var(--cpx-amb-k))), 0 1px 2px rgba(0, 0, 0, calc(0.45 * var(--cpx-amb-k)));
+}
+
+/* ── «притушить интерфейс»: темнеет СОДЕРЖИМОЕ панелей (как на Twitch) — свет под «стеклом» остаётся выбранной силы.
+   Снимается при наведении, фокусе и пока в панели открыто меню (cpx-amb-open — движок, SITE.panels). ── */
+html.cpx-amb-dim1 nav.fixed.top-0 > *,
+html.cpx-amb-dim2 nav.fixed.top-0 > *,
+html.cpx-amb-dim1 #sidebar-wrapper > *,
+html.cpx-amb-dim2 #sidebar-wrapper > * {
+  filter: brightness(calc(1 - var(--cpx-amb-veil, 0.22) * var(--cpx-amb-k)));
+  transition: filter 150ms ease;
+}
+html.cpx-amb-dim1 nav.fixed.top-0 { --cpx-amb-veil: 0.22; }
+html.cpx-amb-dim1 #sidebar-wrapper { --cpx-amb-veil: 0.26; }
+html.cpx-amb-dim2 nav.fixed.top-0 { --cpx-amb-veil: 0.42; }
+html.cpx-amb-dim2 #sidebar-wrapper { --cpx-amb-veil: 0.48; }
+html.cpx-amb-page nav.fixed.top-0:is(:hover, :focus-within, .cpx-amb-open) > *,
+html.cpx-amb-page #sidebar-wrapper:is(:hover, :focus-within, .cpx-amb-open) > * { filter: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.cpx-amb-page { transition-duration: 150ms !important; }
+}
+
+/* Ember surfaces. Keep provider art and Twitch controls untouched. */
+.cpx-mz { --cpx-mz-o: none !important; --cpx-mz-i: none !important; border-radius: 8px; }
+.cpx-mz.cpx-mzj { border-radius: 14px; }
+.cpx-mz::before, .cpx-mz::after {
+  border-radius: inherit; clip-path: none; image-rendering: auto;
+  background-image: none !important;
+}
+.cpx-mz::after { border-radius: max(0px, var(--ember-radius, 8px) - 1px); }
+.cpx-mz.cpx-mzj { --ember-radius: 14px; }
+@keyframes ember-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes ember-out { to { opacity: 0 } }
+@media (prefers-reduced-motion: no-preference) {
+  .cpx-mz-in { animation: ember-in 115ms ease-out both; }
+  .cpx-mz-out { animation: ember-out 80ms ease-in both; pointer-events: none; }
+}
+.cpx-navbtn__plus svg { display: block; width: 100%; height: 100%; }
