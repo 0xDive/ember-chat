@@ -570,6 +570,7 @@ export default function installPages(CPX) {
               "ui.sideHideOffline",
               "ui.sidePin",
               "ui.sideNoRecs",
+              "ui.sideNoActive",
               "ui.sideNoSimilar",
               "ui.sideNoStories",
               "ui.sideNoStreak",

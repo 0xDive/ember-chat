@@ -16,6 +16,8 @@ export default function commonSettingsSpam(CPX) {
     "modboty1",
     "potatbotat",
     "jeetbot",
+    "twirapp",
+    "dotboty",
   ];
 
   CPX.defineSettings("spam", [

@@ -10,6 +10,7 @@ export default function mainInterface(CPX) {
       "ui.sideHideOffline": "hideoff",
       "ui.sidePin": "pin",
       "ui.sideNoRecs": "recs",
+      "ui.sideNoActive": "active-channels",
       "ui.sideNoSimilar": "similar",
       "ui.sideNoStories": "stories",
       "ui.sideNoStreak": "streak",
