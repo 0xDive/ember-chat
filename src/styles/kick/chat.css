@@ -1,0 +1,34 @@
+.cpx-sbadges > img.cpx-xb {
+  width: calc(1em * 18 / 13);
+  height: calc(1em * 18 / 13);
+  margin: 0;
+}
+.cpx-em-kick > img.cpx-em-img {
+  width: calc(var(--chatroom-font-size, 13px) * 28 / 13 * var(--cpx-emk, 1));
+  height: calc(var(--chatroom-font-size, 13px) * 28 / 13 * var(--cpx-emk, 1));
+  object-fit: contain;
+}
+html.cpx-emk #chatroom-messages span[data-emote-id] {
+  width: calc(var(--chatroom-font-size, 13px) * 28 / 13 * var(--cpx-emk, 1)) !important;
+  height: calc(var(--chatroom-font-size, 13px) * 28 / 13 * var(--cpx-emk, 1)) !important;
+}
+html.cpx-emk #chatroom-messages span[data-emote-id] > div {
+  width: 100% !important;
+  height: 100% !important;
+}
+.cpx-klink {
+  text-decoration: underline;
+  color: inherit;
+}
+#quick-emotes-holder {
+  display: none !important;
+}
+#chat-input-wrapper {
+  position: relative;
+}
+.cpx-kemm[hidden] {
+  display: none !important;
+}
+.cpx-kemm > svg {
+  flex: none;
+}

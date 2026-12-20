@@ -1,0 +1,314 @@
+@property --cpx-amb-k {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.cpx-amb-l {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+.cpx-amb-b {
+  position: fixed;
+  z-index: -1;
+}
+.cpx-amb-a {
+  z-index: 0;
+}
+.cpx-amb-dwrap {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+html.cpx-amb-shown .cpx-amb-l {
+  opacity: 1;
+  transition: opacity 900ms cubic-bezier(0.2, 0, 0, 1);
+}
+html.cpx-amb-hold .cpx-amb-l {
+  opacity: 0 !important;
+  transition: opacity 150ms ease !important;
+}
+html.cpx-amb-pxin .cpx-amb-l,
+html.cpx-amb-pxout .cpx-amb-l {
+  --cpx-c: 24px;
+  -webkit-mask-size: calc(var(--cpx-c) * 16) calc(var(--cpx-c) * 16);
+  mask-size: calc(var(--cpx-c) * 16) calc(var(--cpx-c) * 16);
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+}
+html.cpx-amb-pxin .cpx-amb-l {
+  animation: cpx-mz-in 300ms steps(1, end) both;
+}
+html.cpx-amb-pxout .cpx-amb-l {
+  animation: cpx-mz-out 300ms steps(1, end) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cpx-amb-l,
+  html.cpx-amb-shown .cpx-amb-l {
+    transition: none;
+  }
+  html.cpx-amb-pxin .cpx-amb-l,
+  html.cpx-amb-pxout .cpx-amb-l {
+    animation: none;
+  }
+}
+html.tw-root--theme-dark.cpx-amb-page {
+  transition: --cpx-amb-k 450ms ease;
+}
+html.tw-root--theme-dark.cpx-amb-page.cpx-amb-shown {
+  --cpx-amb-k: 1;
+  transition-duration: 700ms;
+}
+html.tw-root--theme-dark.cpx-amb-page body {
+  background-color: color-mix(in srgb, #070709 calc(var(--cpx-amb-k) * 100%), #0e0e10) !important;
+}
+html.tw-root--theme-dark.cpx-amb-page .root-scrollable {
+  background-color: color-mix(in srgb, #070709 calc(var(--cpx-amb-k) * 100%), transparent);
+}
+html.tw-root--theme-dark.cpx-amb-page .channel-root {
+  background-color: transparent !important;
+  transition: none !important;
+}
+html.tw-root--theme-dark.cpx-amb-page .channel-root__player div:has(> * > .channel-root__player-background),
+html.tw-root--theme-dark.cpx-amb-page .channel-root__player div[style*="background-color"] {
+  background-color: transparent !important;
+}
+html.tw-root--theme-dark.cpx-amb-page .channel-root__player-background {
+  visibility: hidden !important;
+}
+html.tw-root--theme-dark.cpx-amb-page .channel-root__info,
+html.tw-root--theme-dark.cpx-amb-page .channel-root__info .channel-info-content {
+  background-color: color-mix(in srgb, transparent calc(var(--cpx-amb-k) * 100%), #0e0e10) !important;
+}
+html.tw-root--theme-dark.cpx-amb-page .channel-root__info .channel-info-content {
+  background-image: linear-gradient(
+    rgba(7, 7, 9, calc(0.5 * var(--cpx-amb-k))),
+    rgba(7, 7, 9, calc(0.32 * var(--cpx-amb-k))) 60px,
+    rgba(7, 7, 9, 0) 150px
+  ) !important;
+}
+html.tw-root--theme-dark.cpx-amb-page .channel-root__info div:has(> button[data-a-target="unfollow-button"]),
+html.tw-root--theme-dark.cpx-amb-page .channel-root__info div:has(> button[data-a-target="follow-button"]) {
+  background-color: color-mix(in srgb, transparent calc(var(--cpx-amb-k) * 100%), rgb(24, 24, 27)) !important;
+}
+html.tw-root--theme-dark.cpx-amb-page .channel-root__info .channel-info-content {
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, calc(0.55 * var(--cpx-amb-k))),
+    0 0 12px rgba(0, 0, 0, calc(0.35 * var(--cpx-amb-k)));
+}
+html.tw-root--theme-dark.cpx-amb-page .top-nav__menu {
+  background-color: color-mix(in srgb, rgba(41, 41, 45, 0.5) calc(var(--cpx-amb-k) * 100%), rgb(24, 24, 27)) !important;
+  box-shadow:
+    0 1px 2px 0 rgba(0, 0, 0, calc(0.9 - 0.9 * var(--cpx-amb-k))),
+    0 0 2px 0 rgba(0, 0, 0, calc(0.9 - 0.9 * var(--cpx-amb-k))) !important;
+  text-shadow:
+    0 0 2px rgba(0, 0, 0, calc(0.5 * var(--cpx-amb-k))),
+    0 1px 2px rgba(0, 0, 0, calc(0.45 * var(--cpx-amb-k)));
+}
+html.tw-root--theme-dark.cpx-amb-page .top-nav__menu input {
+  text-shadow: none;
+}
+html.tw-root--theme-dark.cpx-amb-page .top-nav__menu .tw-combo-input input,
+html.tw-root--theme-dark.cpx-amb-page .top-nav__menu .tw-combo-input button {
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+html.tw-root--theme-dark.cpx-amb-page .top-nav__menu .tw-combo-input:not(:hover):not(:focus-within) input {
+  background-color: color-mix(in srgb, rgba(0, 0, 0, 0.12) calc(var(--cpx-amb-k) * 100%), rgb(24, 24, 27)) !important;
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, rgba(255, 255, 255, 0.2) calc(var(--cpx-amb-k) * 100%), rgba(222, 222, 227, 0.95)) !important;
+  text-shadow:
+    0 0 2px rgba(0, 0, 0, calc(0.5 * var(--cpx-amb-k))),
+    0 1px 2px rgba(0, 0, 0, calc(0.45 * var(--cpx-amb-k)));
+}
+html.tw-root--theme-dark.cpx-amb-page .top-nav__menu .tw-combo-input:not(:hover):not(:focus-within) button {
+  background-color: color-mix(
+    in srgb,
+    rgba(255, 255, 255, 0.07) calc(var(--cpx-amb-k) * 100%),
+    rgba(83, 83, 95, 0.38)
+  ) !important;
+}
+html.tw-root--theme-dark.cpx-amb-page .top-nav__menu [class*="ScNumberBadgeMask"] {
+  background-color: color-mix(in srgb, transparent calc(var(--cpx-amb-k) * 100%), rgb(24, 24, 27)) !important;
+}
+html.tw-root--theme-dark.cpx-amb-page .top-nav__menu [data-a-target="user-menu-toggle"] > div,
+html.tw-root--theme-dark.cpx-amb-page .top-nav__menu [data-a-target="user-menu-toggle"] .tw-avatar {
+  background-color: color-mix(in srgb, transparent calc(var(--cpx-amb-k) * 100%), rgb(24, 24, 27)) !important;
+}
+html.tw-root--theme-dark.cpx-amb-page .side-nav {
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, rgba(85, 85, 97, 0.4) calc(var(--cpx-amb-k) * 100%), rgb(38, 38, 44)) 0,
+    color-mix(in srgb, rgba(59, 59, 67, 0.6) calc(var(--cpx-amb-k) * 100%), rgb(38, 38, 44)) 12px
+  ) !important;
+  text-shadow:
+    0 0 2px rgba(0, 0, 0, calc(0.5 * var(--cpx-amb-k))),
+    0 1px 2px rgba(0, 0, 0, calc(0.45 * var(--cpx-amb-k)));
+}
+html.tw-root--theme-dark.cpx-amb-page .side-nav .side-nav-card__link:hover {
+  background-color: color-mix(
+    in srgb,
+    rgba(255, 255, 255, 0.07) calc(var(--cpx-amb-k) * 100%),
+    rgb(38, 38, 44)
+  ) !important;
+}
+html.tw-root--theme-dark.cpx-amb-page .side-nav--collapsed {
+  background: color-mix(in srgb, rgba(69, 69, 79, 0.5) calc(var(--cpx-amb-k) * 100%), rgb(38, 38, 44)) !important;
+}
+html.tw-root--theme-dark.cpx-amb-dim1 .top-nav__menu > *,
+html.tw-root--theme-dark.cpx-amb-dim2 .top-nav__menu > *,
+html.tw-root--theme-dark.cpx-amb-dim1 .side-nav > *,
+html.tw-root--theme-dark.cpx-amb-dim2 .side-nav > * {
+  filter: brightness(calc(1 - var(--cpx-amb-veil, 0.22) * var(--cpx-amb-k)));
+  transition: filter 150ms ease;
+}
+html.tw-root--theme-dark.cpx-amb-dim1 .top-nav__menu {
+  --cpx-amb-veil: 0.22;
+}
+html.tw-root--theme-dark.cpx-amb-dim1 .side-nav {
+  --cpx-amb-veil: 0.26;
+}
+html.tw-root--theme-dark.cpx-amb-dim2 .top-nav__menu {
+  --cpx-amb-veil: 0.42;
+}
+html.tw-root--theme-dark.cpx-amb-dim2 .side-nav {
+  --cpx-amb-veil: 0.48;
+}
+html.tw-root--theme-dark.cpx-amb-page .top-nav__menu:hover > *,
+html.tw-root--theme-dark.cpx-amb-page .top-nav__menu:focus-within > *,
+html.tw-root--theme-dark.cpx-amb-page .top-nav__menu.cpx-amb-open > *,
+html.tw-root--theme-dark.cpx-amb-page .side-nav:hover > *,
+html.tw-root--theme-dark.cpx-amb-page .side-nav:focus-within > * {
+  filter: none;
+}
+html.tw-root--theme-dark.cpx-amb-chat .channel-root__right-column {
+  background-color: color-mix(in srgb, transparent calc(var(--cpx-amb-k) * 100%), rgb(14, 14, 16)) !important;
+}
+html.tw-root--theme-dark.cpx-amb-chat .channel-root__right-column > div:not([class*="cpx-"]) {
+  background-color: color-mix(in srgb, transparent calc(var(--cpx-amb-k) * 100%), rgb(24, 24, 27)) !important;
+  border-left-color: color-mix(
+    in srgb,
+    rgba(255, 255, 255, 0.06) calc(var(--cpx-amb-k) * 100%),
+    rgba(83, 83, 95, 0.48)
+  ) !important;
+}
+html.tw-root--theme-dark.cpx-amb-chat .channel-root__right-column .stream-chat-header {
+  background-color: color-mix(
+    in srgb,
+    rgba(33, 33, 37, 0.66) calc(var(--cpx-amb-k) * 100%),
+    rgb(24, 24, 27)
+  ) !important;
+}
+html.tw-root--theme-dark.cpx-amb-chat .channel-root__right-column .video-chat__header {
+  background-color: color-mix(
+    in srgb,
+    rgba(33, 33, 37, 0.66) calc(var(--cpx-amb-k) * 100%),
+    rgb(38, 38, 44)
+  ) !important;
+}
+html.tw-root--theme-dark.cpx-amb-chat .channel-root__right-column .cpx-amb-clear {
+  background-color: color-mix(
+    in srgb,
+    transparent calc(var(--cpx-amb-k) * 100%),
+    var(--cpx-amb-orig, rgb(24, 24, 27))
+  ) !important;
+}
+html.tw-root--theme-dark.cpx-amb-chat .channel-root__right-column :is(.chat-room, .video-chat) {
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, rgba(41, 41, 45, 0.5) calc(var(--cpx-amb-k) * 100%), rgb(24, 24, 27)) 0,
+    color-mix(in srgb, rgba(41, 41, 45, 0.5) calc(var(--cpx-amb-k) * 100%), rgb(24, 24, 27)) 2px,
+    color-mix(in srgb, rgba(28, 28, 32, 0.8) calc(var(--cpx-amb-k) * 100%), rgb(24, 24, 27)) 12px
+  ) !important;
+}
+html.tw-root--theme-dark.cpx-amb-chat.cpx-chatleft .channel-root__right-column :is(.chat-room, .video-chat) {
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, rgba(41, 41, 45, 0.5) calc(var(--cpx-amb-k) * 100%), rgb(24, 24, 27)) 0,
+    color-mix(in srgb, rgba(41, 41, 45, 0.5) calc(var(--cpx-amb-k) * 100%), rgb(24, 24, 27)) 2px,
+    color-mix(in srgb, rgba(28, 28, 32, 0.8) calc(var(--cpx-amb-k) * 100%), rgb(24, 24, 27)) 12px
+  ) !important;
+}
+html.tw-root--theme-dark.cpx-amb-chat.cpx-chatleft .channel-root__right-column > div:not([class*="cpx-"]) {
+  border-right-color: color-mix(
+    in srgb,
+    rgba(255, 255, 255, 0.06) calc(var(--cpx-amb-k) * 100%),
+    rgba(83, 83, 95, 0.48)
+  ) !important;
+}
+html.tw-root--theme-dark.cpx-amb-page.cpx-chatleft .side-nav:not(.side-nav--collapsed) {
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, rgba(85, 85, 97, 0.4) calc(var(--cpx-amb-k) * 100%), rgb(38, 38, 44)) 0,
+    color-mix(in srgb, rgba(59, 59, 67, 0.6) calc(var(--cpx-amb-k) * 100%), rgb(38, 38, 44)) 12px
+  ) !important;
+}
+html.tw-root--theme-dark.cpx-amb-chat.cpx-cb:has(.channel-root--watch-chat)
+  .right-column--beside
+  .channel-root__right-column--expanded
+  :is(.chat-room, .video-chat) {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, rgba(41, 41, 45, 0.5) calc(var(--cpx-amb-k) * 100%), rgb(24, 24, 27)) 0,
+    color-mix(in srgb, rgba(41, 41, 45, 0.5) calc(var(--cpx-amb-k) * 100%), rgb(24, 24, 27)) 2px,
+    color-mix(in srgb, rgba(28, 28, 32, 0.8) calc(var(--cpx-amb-k) * 100%), rgb(24, 24, 27)) 12px
+  ) !important;
+}
+html.tw-root--theme-dark.cpx-amb-chat.cpx-cb:has(.channel-root--watch-chat)
+  .right-column--beside
+  .channel-root__right-column--expanded
+  > div:not([class*="cpx-"]) {
+  border-top-color: color-mix(
+    in srgb,
+    rgba(255, 255, 255, 0.06) calc(var(--cpx-amb-k) * 100%),
+    rgba(83, 83, 95, 0.48)
+  ) !important;
+}
+html.tw-root--theme-dark.cpx-amb-tchat .channel-root__right-column {
+  isolation: isolate;
+  background-color: color-mix(in srgb, #070709 calc(var(--cpx-amb-k) * 100%), rgb(14, 14, 16)) !important;
+}
+.cpx-amb-l.cpx-amb-fix {
+  position: fixed;
+  z-index: -1;
+}
+html.tw-root--theme-dark.cpx-amb-mod .cpx-amb-glass {
+  background-color: color-mix(
+    in srgb,
+    var(--cpx-amb-glass) calc(var(--cpx-amb-k) * 100%),
+    var(--cpx-amb-orig)
+  ) !important;
+}
+html.tw-root--theme-dark.cpx-amb-mod .cpx-amb-clear {
+  background-color: color-mix(in srgb, transparent calc(var(--cpx-amb-k) * 100%), var(--cpx-amb-orig)) !important;
+}
+html.tw-root--theme-dark.cpx-amb-mod:not(.cpx-amb-drag) .mosaic-preview {
+  opacity: 0;
+}
+html.tw-root--theme-dark.cpx-amb-mod .cpx-amb-gtext {
+  text-shadow:
+    0 0 2px rgba(0, 0, 0, calc(0.5 * var(--cpx-amb-k))),
+    0 1px 2px rgba(0, 0, 0, calc(0.45 * var(--cpx-amb-k)));
+}
+html.tw-root--theme-dark.cpx-amb-mod:is(.cpx-amb-dim1, .cpx-amb-dim2) .cpx-amb-gnav > * {
+  filter: brightness(calc(1 - var(--cpx-amb-veil, 0.22) * var(--cpx-amb-k)));
+  transition: filter 150ms ease;
+}
+html.cpx-amb-dim2 .cpx-amb-gnav {
+  --cpx-amb-veil: 0.42;
+}
+html.tw-root--theme-dark.cpx-amb-mod .cpx-amb-gnav:is(:hover, :focus-within, .cpx-amb-open) > * {
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.tw-root--theme-dark.cpx-amb-page {
+    transition-duration: 150ms !important;
+  }
+}

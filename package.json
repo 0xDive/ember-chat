@@ -8,8 +8,8 @@
     "node": ">=24.15.0"
   },
   "scripts": {
-    "test": "node --test tests/*.test.cjs",
-    "lint": "web-ext lint -s extension",
+    "test": "npm run compile && node --test tests/*.test.cjs",
+    "lint": "eslint src scripts tests && npm run compile && web-ext lint -s dist/firefox",
     "check": "npm test && npm run lint",
     "build": "npm run build:firefox && npm run build:chromium",
     "build:firefox": "node scripts/package.mjs build",
@@ -17,11 +17,19 @@
     "test:chromium": "node scripts/test-chromium.mjs",
     "sign": "node scripts/package.mjs sign",
     "version": "node scripts/version.mjs",
-    "start": "web-ext run -s extension"
+    "start": "npm run compile && web-ext run -s dist/firefox",
+    "dev": "node --watch --watch-path=src --watch-path=extension --watch-path=scripts/compile.mjs scripts/compile.mjs",
+    "compile": "node scripts/compile.mjs",
+    "format": "prettier --write src scripts tests eslint.config.mjs"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
     "jsdom": "^31.3.0",
     "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
     "web-ext": "^10.10.0",
     "yauzl": "^3.4.0"
   }

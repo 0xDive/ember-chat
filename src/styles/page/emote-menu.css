@@ -1,0 +1,16 @@
+button[data-a-target="emote-picker-button"].cpx-emm-native--on {
+  background-color: var(--color-background-button-text-active, rgba(83, 83, 95, 0.55));
+  color: #b8a7f0;
+}
+button[data-a-target="emote-picker-button"].cpx-emm-native--on svg {
+  fill: currentColor;
+}
+html[data-cpx-emm="on"][data-cpx-bttvbtn] .chat-input button[data-a-target="emote-picker-button"] {
+  display: inline-flex !important;
+}
+html[data-cpx-emm="on"] .chat-input #bttv-emote-picker-button-container {
+  display: none !important;
+}
+.tw-root--theme-light button[data-a-target="emote-picker-button"].cpx-emm-native--on {
+  color: #603cad;
+}

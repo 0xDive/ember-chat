@@ -1,0 +1,151 @@
+[data-a-target="consent-banner"],
+.consent-banner {
+  display: none !important;
+}
+html.cpx-ui-prime .top-nav__prime,
+html.cpx-ui-getbits [data-cpx-navgroup] > :has([data-a-target="top-nav-get-bits-button"]),
+html.cpx-ui-turbo
+  [data-cpx-navgroup]
+  > :has([data-a-target="tw-core-button-label-text"]):not(
+    :has(
+      [data-a-target="user-menu-toggle"],
+      [data-a-target="login-button"],
+      [data-a-target="signup-button"],
+      [data-a-target="top-nav-get-bits-button"],
+      #cpx-navbtn
+    )
+  ) {
+  display: none !important;
+}
+.side-nav .side-nav__scrollable_content {
+  scrollbar-width: none;
+}
+.side-nav .side-nav__scrollable_content::-webkit-scrollbar {
+  display: none;
+}
+html.cpx-ui-recs .side-nav-section[data-cpx-side="recs"],
+html.cpx-ui-similar .side-nav-section[data-cpx-side="similar"],
+html.cpx-ui-showall .side-nav-section[data-cpx-side="followed"] .side-nav-show-more-toggle__button,
+html.cpx-ui-hideoff .side-nav-section[data-cpx-side="followed"] [data-cpx-off],
+html.cpx-ui-hideoff .side-nav-section[data-cpx-side="followed"][data-cpx-nomore] .side-nav-show-more-toggle__button,
+html.cpx-ui-stories #side-nav [class*="storiesLeftNavSection"],
+html.cpx-ui-stories #side-nav div:has(> div > button > div[class*="storiesLeftNavSectionCollapsedButton"]),
+html.cpx-ui-streak .side-nav [data-cpx-ui="streak"] {
+  display: none !important;
+}
+html.cpx-ui-foryou .side-nav .side-nav__title {
+  visibility: hidden;
+}
+html.cpx-ui-fytight .side-nav .side-nav__title {
+  display: none;
+}
+html.cpx-ui-fytight .side-nav [data-cpx-first] {
+  padding-inline-end: 36px;
+}
+html.cpx-ui-fytight
+  .side-nav
+  .followed-side-nav-header
+  button
+  > div
+  > div:not([data-a-target="side-nav-header-expanded"]) {
+  display: none !important;
+}
+html.cpx-ui-sortlbl .followed-side-nav-header [data-a-target="side-nav-header-expanded"] p {
+  display: none !important;
+}
+html.cpx-ui-disclosure .disclosure-tool {
+  display: none !important;
+}
+html.cpx-ui-recaps [data-cpx-ui="recaps"],
+html.cpx-ui-recaps .onsite-notifications-center-window a[href*="/recaps/"],
+html.cpx-ui-recaps .onsite-notification-toast:has(a[href*="/recaps/"]) {
+  display: none !important;
+}
+.cpx-side-sorted {
+  display: flex !important;
+  flex-direction: column;
+}
+.cpx-side-sorted > :not([data-cpx-ord]) {
+  order: 100000;
+}
+.side-nav-card[data-cpx-pinned],
+.side-nav-card:has(> .cpx-pin) {
+  position: relative;
+}
+.side-nav-card[data-cpx-pinned]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  background: repeating-linear-gradient(180deg, #b8a7f0 0 3px, transparent 3px 5px);
+  pointer-events: none;
+}
+.cpx-pin {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  z-index: 1;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--border-radius-medium, 4px);
+  background: transparent;
+  color: var(--color-text-alt-2, #adadb8);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+.side-nav-card:hover > .cpx-pin,
+.cpx-pin:focus-visible {
+  display: inline-flex;
+}
+html.cpx-ui-pin .side-nav--expanded .side-nav-card:hover:has(> .cpx-pin) .side-nav-card__live-status,
+html.cpx-ui-pin .side-nav--expanded .side-nav-card:has(> .cpx-pin:focus-visible) .side-nav-card__live-status {
+  visibility: hidden;
+}
+.cpx-pin:hover {
+  color: var(--color-text-base, #efeff1);
+  background: var(--color-background-interactable-hover, #2f2f35);
+}
+.cpx-pin--on {
+  color: #b8a7f0;
+}
+.cpx-pin--on:hover {
+  color: #cdbff7;
+}
+.cpx-pin:focus {
+  outline: none;
+}
+.cpx-pin:focus-visible {
+  outline: 2px solid #b8a7f0;
+  outline-offset: 1px;
+}
+.side-nav--collapsed .cpx-pin {
+  display: none !important;
+}
+.tw-root--theme-light .cpx-pin--on {
+  color: #6f57cf;
+}
+.tw-root--theme-light .side-nav-card[data-cpx-pinned]::before {
+  background: repeating-linear-gradient(180deg, #6f57cf 0 3px, transparent 3px 5px);
+}
+html.cpx-ui-bitsoffer [data-cpx-ui="bitsoffer"],
+html.cpx-ui-subup [data-cpx-ui="subup"],
+html.cpx-ui-follow [data-cpx-ui="follow"],
+html.cpx-ui-notify [data-cpx-ui="notify"],
+html.cpx-ui-gift [data-cpx-ui="gift"] {
+  display: none !important;
+}
+html.cpx-ui-cheer .chat-input button[data-a-target="bits-button"],
+html.cpx-ui-cheer .chat-input div:has(> div > button[data-a-target="bits-button"]),
+html.cpx-ui-bitsbal [data-test-selector="bits-balance-string"],
+html.cpx-ui-bitsbal div:has(+ [data-test-selector="bits-balance-string"]),
+html.cpx-ui-leader [data-cpx-ui="leader"] {
+  display: none !important;
+}

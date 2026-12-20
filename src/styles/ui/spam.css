@@ -1,0 +1,11 @@
+.cpx-spamwin-win .cpx-win__body {
+  padding: 2px 0 8px;
+}
+.cpx-threadwin-win .cpx-win__body {
+  padding: 2px 0 8px;
+}
+.cpx-threadwin__foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 12px 0;
+}

@@ -1,0 +1,9 @@
+.cpx-own.cpx-vodclock {
+  margin-inline: 8px auto;
+  color: #b8a7f0 !important;
+  white-space: nowrap;
+  cursor: default;
+}
+.cpx-vodclock[hidden] {
+  display: none !important;
+}

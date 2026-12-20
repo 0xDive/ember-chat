@@ -1,0 +1,23 @@
+[data-cpx-hide] {
+  display: none !important;
+}
+.cpx-sbody {
+  word-break: break-word;
+}
+.cpx-sbody .cpx-em {
+  margin-inline: 1px;
+}
+.cpx-sbadges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-end: 4px;
+  vertical-align: middle;
+  align-self: center;
+}
+.cpx-sbadges:empty {
+  display: none;
+}
+.cpx-etip {
+  font-family: inherit;
+}
