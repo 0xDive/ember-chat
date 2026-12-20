@@ -87,11 +87,10 @@ export default function commonSettingsInterface(CPX) {
       hint: { ru: "«Активные каналы» и рекомендуемые категории", en: "Recommended channels and categories" },
     },
     {
-      key: "ui.sideNoActive",
+      key: "ui.sideNoLuna",
       type: "bool",
       def: false,
-      label: { ru: "Скрыть «Активные каналы»", en: "Hide active channels" },
-      hint: { ru: "Оставить рекомендуемые категории", en: "Keep recommended categories visible" },
+      label: { ru: "Скрыть «Играть через Luna»", en: "Hide “Play with Luna”" },
     },
     {
       key: "ui.sideNoSimilar",
