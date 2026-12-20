@@ -38,9 +38,9 @@ try {
   await page.reload();
   await page.waitForFunction((value) => document.querySelector("#s-chat-width")?.value === value, changed);
   await page.goto(base + manifest.options_ui.page + "#ui");
-  await page.locator('label[for="s-ui-sideNoActive"]').click();
+  await page.locator('label[for="s-ui-sideNoLuna"]').click();
   await page.waitForFunction(() =>
-    chrome.storage.local.get("settings").then(({ settings }) => settings?.["ui.sideNoActive"]),
+    chrome.storage.local.get("settings").then(({ settings }) => settings?.["ui.sideNoLuna"]),
   );
   await page.goto(base + manifest.action.default_popup);
   await page.locator("#open-settings").filter({ hasText: /\S/ }).waitFor();
@@ -51,6 +51,11 @@ try {
           contentType: "text/html; charset=utf-8",
           body: `<!doctype html><html><body><div id="root">
             <div class="channel-root__right-column"></div>
+            <div class="side-nav-section" data-test-selector="luna-side-nav-section" aria-label="Играть через Luna">
+              <h3>Играть через Luna</h3>
+              <div data-test-selector="luna-side-nav-game">Fortnite</div>
+              <button>Показать еще</button>
+            </div>
             <div class="side-nav-section" data-cpx-side="recs" aria-label="Активные каналы">
               <a data-test-selector="recommended-channel" data-a-id="recommended-channel-0">Channel</a>
               <button>Показать еще</button>
@@ -73,14 +78,20 @@ try {
     const column = document.querySelector(".channel-root__right-column");
     return getComputedStyle(column).getPropertyValue("--cpx-cw").trim() === width + "px";
   }, changed);
-  const active = page
-    .locator(".side-nav-section")
-    .filter({ has: page.locator("[data-test-selector=recommended-channel]") });
-  await active.waitFor({ state: "attached" });
-  await active.waitFor({ state: "hidden" });
+  const luna = page.locator('[data-test-selector="luna-side-nav-section"]');
+  await luna.waitFor({ state: "attached" });
+  await luna.waitFor({ state: "hidden" });
+  assert.ok(await page.getByText("Channel", { exact: true }).isVisible());
   assert.ok(await page.getByText("Categories").isVisible());
-  await active.evaluate((node) => node.setAttribute("aria-label", "Active channels"));
-  assert.equal(await active.isVisible(), false);
+  const options = await context.newPage();
+  await options.goto(base + manifest.options_ui.page + "#ui");
+  const toggle = options.locator('label[for="s-ui-sideNoLuna"]');
+  await toggle.click();
+  await luna.waitFor({ state: "visible" });
+  await luna.evaluate((node) => node.removeAttribute("aria-label"));
+  await toggle.click();
+  await luna.waitFor({ state: "hidden" });
+  await options.close();
   assert.equal(await page.evaluate(() => window.__CPX__ === undefined && window.CPX === undefined), true);
   assert.deepEqual(errors, []);
   console.log(
