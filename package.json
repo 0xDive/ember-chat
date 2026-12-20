@@ -2,7 +2,7 @@
   "name": "ember-chat",
   "version": "0.0.1",
   "private": true,
-  "description": "Ember — Twitch chat for Zen and Firefox",
+  "description": "Ember — Twitch chat for Chromium, Zen and Firefox",
   "repository": "github:0xDive/ember-chat",
   "engines": {
     "node": ">=24.15.0"
@@ -11,13 +11,17 @@
     "test": "node --test tests/*.test.cjs",
     "lint": "web-ext lint -s extension",
     "check": "npm test && npm run lint",
-    "build": "node scripts/package.mjs build",
+    "build": "npm run build:firefox && npm run build:chromium",
+    "build:firefox": "node scripts/package.mjs build",
+    "build:chromium": "node scripts/package.mjs chromium",
+    "test:chromium": "node scripts/test-chromium.mjs",
     "sign": "node scripts/package.mjs sign",
     "version": "node scripts/version.mjs",
     "start": "web-ext run -s extension"
   },
   "devDependencies": {
     "jsdom": "^31.3.0",
+    "playwright": "^1.66.1",
     "web-ext": "^10.10.0",
     "yauzl": "^3.4.0"
   }

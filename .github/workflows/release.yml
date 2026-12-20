@@ -25,11 +25,14 @@ jobs:
       - name: Check release tag
         run: |
           version=$(node -p "require('./package.json').version")
-          test "$(git rev-parse "v$version^{commit}")" = "$GITHUB_SHA"
+          git merge-base --is-ancestor "v$version" "$GITHUB_SHA"
+          git diff --exit-code "v$version" "$GITHUB_SHA" -- extension
           echo "VERSION=$version" >> "$GITHUB_ENV"
       - run: npm ci --ignore-scripts
       - run: npm run check
       - run: npm run build
+      - run: npx playwright install --no-shell chromium
+      - run: npm run test:chromium
       - name: Sign with Mozilla
         env:
           AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
@@ -38,11 +41,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ember-signed
-          path: dist/ember-${{ env.VERSION }}.xpi*
+          path: |
+            dist/ember-${{ env.VERSION }}.xpi*
+            dist/ember-${{ env.VERSION }}-chromium.zip*
           if-no-files-found: error
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           file="dist/ember-$VERSION.xpi"
-          gh release create "v$VERSION" "$file" "$file.sha256" --verify-tag --title "Ember $VERSION" --generate-notes
+          zip="dist/ember-$VERSION-chromium.zip"
+          gh release create "v$VERSION" "$file" "$file.sha256" "$zip" "$zip.sha256" --verify-tag --title "Ember $VERSION" --generate-notes

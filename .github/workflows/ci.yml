@@ -16,6 +16,14 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run check
       - run: npm run build
+      - run: npx playwright install --no-shell chromium
+      - run: npm run test:chromium
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ember-chromium
+          path: dist/*-chromium.zip*
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: ember-unsigned

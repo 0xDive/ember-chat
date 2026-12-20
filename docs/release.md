@@ -16,12 +16,16 @@ git push --follow-tags origin main
 
 До создания тега обновите [историю изменений](../CHANGELOG.md) и зафиксируйте её. Проверьте временную установку в Zen, открытие настроек, чат Twitch и сохранение параметров.
 
-## Подпись в GitHub Actions
+## Chromium
+
+Команда `npm run build:chromium` создаёт папку dist/chromium и архив для загрузки в Chrome Web Store. Манифест Chromium использует service worker и declarativeContent для значка Kick. Публикация в магазине выполняется отдельно. CI проверяет запуск расширения в Chromium и сохраняет ZIP независимо от подписи Mozilla.
+
+## Подпись Firefox и Zen в GitHub Actions
 
 1. Убедитесь, что у вас есть права на передачу кода Mozilla и распространение расширения.
 2. Создайте [ключи API Mozilla Add-ons](https://addons.mozilla.org/developers/addon/api/key/). Для первой отправки может потребоваться принять соглашение разработчика.
 3. В [Actions secrets](https://github.com/0xDive/ember-chat/settings/secrets/actions) добавьте JWT issuer как `AMO_JWT_ISSUER` и JWT secret как `AMO_JWT_SECRET`. Храните их только в хранилище секретов.
-4. После успешной проверки CI откройте [Sign and release](https://github.com/0xDive/ember-chat/actions/workflows/release.yml), выберите **Run workflow** и ветку main. Тег соответствующей версии должен указывать на вершину main.
+4. После успешной проверки CI откройте [Sign and release](https://github.com/0xDive/ember-chat/actions/workflows/release.yml), выберите **Run workflow** и ветку main. Тег соответствующей версии должен входить в историю main. Содержимое extension должно совпадать с тегом.
 5. Сценарий отправит содержимое extension в Mozilla по каналу unlisted, без страницы в публичном каталоге AMO. После получения XPI он проверит состав пакета и наличие файла подписи, сохранит артефакт и создаст GitHub Release с XPI и контрольной суммой. Подлинность подписи проверяет браузер при установке.
 
 Если ожидание истекло или создание релиза завершилось ошибкой, проверьте статус версии в AMO и артефакты запуска перед повторной отправкой. Mozilla может уже принять эту версию. При необходимости скачайте подписанный пакет из кабинета разработчика и приложите его к релизу соответствующего тега вместе с SHA-256.

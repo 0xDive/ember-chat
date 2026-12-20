@@ -1,12 +1,13 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { buffer } from 'node:stream/consumers';
 import { openPromise } from 'yauzl';
 
 const mode = process.argv[2];
-if (!['sign', 'build'].includes(mode)) throw Error('Expected sign or build');
+if (!['sign', 'build', 'chromium'].includes(mode)) throw Error('Expected sign, build or chromium');
+const chromium = mode === 'chromium';
 const sign = mode === 'sign';
 const { version } = JSON.parse(readFileSync('package.json'));
 const manifest = JSON.parse(readFileSync('extension/manifest.json'));
@@ -29,17 +30,27 @@ for (const entry of readdirSync('extension', {recursive:true, withFileTypes:true
 mkdirSync('dist', {recursive:true});
 const temp = mkdtempSync(resolve('dist', 'build-'));
 try {
-  const args = ['node_modules/web-ext/bin/web-ext.js', mode, '-s', 'extension', '-a', temp];
+  const source = chromium ? join(temp, 'chromium') : 'extension';
+  if (chromium) {
+    cpSync('extension', source, {recursive:true});
+    delete manifest.browser_specific_settings;
+    delete manifest.page_action;
+    manifest.background = {service_worker: 'bg.js'};
+    manifest.permissions.push('declarativeContent');
+    writeFileSync(join(source, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+  }
+  const suffix = chromium ? '.zip' : '.xpi';
+  const args = ['node_modules/web-ext/bin/web-ext.js', sign ? 'sign' : 'build', '-s', source, '-a', temp];
   const env = {...process.env};
   if (sign) {
     args.push('--channel', 'unlisted', '--timeout', '900000');
     env.WEB_EXT_API_KEY = env.AMO_JWT_ISSUER;
     env.WEB_EXT_API_SECRET = env.AMO_JWT_SECRET;
-  } else args.push('--filename', 'ember.xpi');
+  } else args.push('--filename', 'ember' + suffix);
   const result = spawnSync(process.execPath, args, {env, stdio:'inherit'});
   if (result.status !== 0) throw result.error || Error('web-ext failed');
-  const packages = readdirSync(temp).filter(name => name.endsWith('.xpi'));
-  if (packages.length !== 1) throw Error('Expected one XPI');
+  const packages = readdirSync(temp).filter(name => name.endsWith(suffix));
+  if (packages.length !== 1) throw Error('Expected one ' + suffix);
   const path = join(temp, packages[0]);
   const zip = await openPromise(path, {lazyEntries:true});
   let signature = false;
@@ -53,12 +64,13 @@ try {
       }
       if (!files.delete(file)) throw Error('Unexpected entry: ' + file);
       const content = await buffer(await zip.openReadStreamPromise(entry));
-      if (!content.equals(readFileSync(join('extension', file)))) throw Error('Changed entry: ' + file);
+      if (!content.equals(readFileSync(join(source, file)))) throw Error('Changed entry: ' + file);
     }
   } finally { zip.close(); }
   if (files.size) throw Error('Missing entries: ' + [...files].join(', '));
   if (sign && !signature) throw Error('Missing Mozilla signature');
-  const name = 'ember-' + version + (sign ? '' : '-unsigned') + '.xpi';
+  if (chromium) cpSync(source, 'dist/chromium', {recursive:true});
+  const name = 'ember-' + version + (chromium ? '-chromium' : sign ? '' : '-unsigned') + suffix;
   const data = readFileSync(path);
   const hash = createHash('sha256').update(data).digest('hex');
   writeFileSync(join('dist', name), data);

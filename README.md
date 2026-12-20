@@ -1,6 +1,6 @@
 <p align="center"><img src="extension/icons/128.png" width="84" alt=""></p>
 <h1 align="center">Ember</h1>
-<p align="center">Чат Twitch и Kick для Zen и Firefox</p>
+<p align="center">Чат Twitch и Kick для Chromium, Zen и Firefox</p>
 <p align="center"><a href="https://github.com/0xDive/ember-chat/actions/workflows/ci.yml"><img src="https://github.com/0xDive/ember-chat/actions/workflows/ci.yml/badge.svg" alt="CI"></a> · <a href="https://github.com/0xDive/ember-chat/releases">Релизы</a> · <a href="docs/release.md">Сборка и подпись</a> · <a href="CHANGELOG.md">История версий</a></p>
 
 Ember позволяет настроить ширину чата, плавность прокрутки, подсветку упоминаний и действия модератора. Настройки доступны на русском и английском языках.
@@ -16,6 +16,16 @@ Ember позволяет настроить ширину чата, плавно�
 
 ## Установка
 
+### Chromium, Chrome, Edge и Brave
+
+1. Распакуйте `ember-X.Y.Z-chromium.zip` в постоянную папку. При локальной сборке готовая папка находится в `dist/chromium`.
+2. Откройте `chrome://extensions` или `edge://extensions` и включите **Режим разработчика**.
+3. Нажмите **Загрузить распакованное расширение** и выберите папку с файлом manifest.json. Обновите открытые вкладки Twitch.
+
+Для обновления замените файлы в той же папке и нажмите кнопку перезагрузки на карточке Ember. Сборку можно скачать из раздела Artifacts успешного [запуска CI](https://github.com/0xDive/ember-chat/actions/workflows/ci.yml). Внутри архива GitHub лежат ZIP расширения и контрольная сумма.
+
+### Firefox и Zen
+
 Для постоянной установки скачайте подписанный файл `ember-X.Y.Z.xpi` из [релизов](https://github.com/0xDive/ember-chat/releases). В менеджере дополнений откройте меню с шестерёнкой и выберите **Установить дополнение из файла**. До первой подписи доступна временная установка.
 
 Для временной установки откройте `about:debugging#/runtime/this-firefox`, нажмите **Загрузить временное дополнение** и выберите [manifest.json](extension/manifest.json) из локальной копии. Оно действует до перезапуска браузера. Отключите другие сборки, которые одновременно меняют чат.
@@ -30,7 +40,9 @@ npm run check
 npm run build
 ```
 
-Команда `npm start` открывает временный профиль Firefox. Исходники расширения находятся в [extension](extension), проверки в [tests](tests). Сборщик сверяет содержимое XPI с исходниками и сохраняет пакет и SHA-256 в `dist/`.
+Команда `npm run build` собирает оба варианта. Для одной платформы используйте `npm run build:chromium` или `npm run build:firefox`. Сборщик сверяет содержимое пакетов с файлами соответствующей платформы и сохраняет контрольные суммы SHA-256 в `dist/`.
+
+Команда `npm start` открывает временный профиль Firefox. Для проверки Chromium после сборки выполните `npx playwright install --no-shell chromium` и `npm run test:chromium`. Тест использует отдельный временный профиль. Можно указать путь к установленному Chromium через переменную окружения `CHROMIUM_PATH`.
 
 ## Данные и разрешения
 
