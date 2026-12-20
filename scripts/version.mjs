@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
@@ -17,6 +17,6 @@ const manifest = JSON.parse(readFileSync(path));
 manifest.version = version;
 changes.push([path, JSON.stringify(manifest, null, 2) + '\n']);
 for (const [file, text] of changes) writeFileSync(file, text);
-if (process.env.npm_config_git_tag_version !== 'false') {
+if (existsSync('.git') && (process.env.npm_config_git_tag_version ?? 'true') === 'true') {
   execFileSync('git', ['add', '--', ...changes.map(([file]) => file)]);
 }
