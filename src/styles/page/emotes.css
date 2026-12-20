@@ -1,0 +1,44 @@
+.cpx-em {
+  display: inline-grid;
+  position: relative;
+  vertical-align: middle;
+  margin: 0;
+  line-height: 0;
+  cursor: pointer;
+}
+.cpx-em > img {
+  grid-area: 1 / 1;
+  place-self: center;
+}
+img.cpx-em-img {
+  display: block;
+  max-width: none;
+  border: 0;
+  -webkit-user-drag: none;
+}
+img.cpx-em-zw {
+  pointer-events: none;
+}
+.cpx-em-tw {
+  min-width: calc(28px * var(--cpx-emk, 1));
+  min-height: calc(28px * var(--cpx-emk, 1));
+  cursor: pointer;
+  border-radius: var(--border-radius-medium, 4px);
+}
+.cpx-em-tw:hover {
+  background: var(--color-background-interactable-alpha-active, rgba(83, 83, 95, 0.38));
+}
+.cpx-chat .cpx-em {
+  margin-block: var(--cpx-emgap, 0px);
+}
+.cpx-emoji {
+  font-size: calc(1em * var(--cpx-emk, 1));
+}
+html.cpx-emk .cpx-emoji {
+  vertical-align: middle;
+  line-height: 1;
+}
+.cpx-em-giant,
+.cpx-chat .cpx-em-giant {
+  margin: 0;
+}

@@ -1,0 +1,55 @@
+.cpx-ibar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: 2px;
+}
+.cpx-ib {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 9000px;
+  background: var(--color-background-button-text-default, transparent);
+  color: var(--color-fill-button-icon, #efeff1);
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.cpx-ib:hover {
+  background: var(--color-background-button-text-hover, rgba(83, 83, 95, 0.48));
+  color: var(--color-fill-button-icon-hover, #efeff1);
+}
+.cpx-ib:active,
+.cpx-ib[aria-pressed="true"] {
+  background: var(--color-background-button-text-active, rgba(83, 83, 95, 0.55));
+  color: var(--color-fill-button-icon-active, #efeff1);
+}
+.cpx-ib:focus-visible {
+  background: var(--color-background-button-text-hover, rgba(83, 83, 95, 0.48));
+  box-shadow: var(--shadow-button-focus, 0 0 6px 0 #772ce8);
+}
+.cpx-ib--accent {
+  color: #b8a7f0;
+}
+.cpx-ib--accent:hover {
+  color: #c6b8f5;
+}
+.cpx-ui--light .cpx-ib--accent {
+  color: #7d66d6;
+}
+.cpx-ui--light .cpx-ib--accent:hover {
+  color: #5a41b8;
+}
+.cpx-ib > .cpx-ico {
+  width: 20px;
+  height: 20px;
+}
+.cpx-ib > .cpx-ico path[stroke] {
+  stroke-width: 1.85;
+}

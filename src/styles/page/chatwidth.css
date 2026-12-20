@@ -1,0 +1,79 @@
+html.cpx-chatw .right-column--beside .channel-root__right-column,
+html.cpx-chatw .right-column--theatre.right-column--beside:not(.right-column--collapsed) {
+  width: var(--cpx-cw) !important;
+}
+html.cpx-chatw
+  .channel-root__right-column--expanded.toggle-visibility__right-column--expanded:not(
+    .toggle-visibility__right-column--home
+  ),
+html.cpx-chatw .right-column--beside .channel-root__right-column--expanded[style*="transform:"] {
+  transform: translateX(calc(-1 * var(--cpx-cw) * var(--writing-dir-flip, 1))) translateZ(0) !important;
+}
+html.cpx-chatw
+  .right-column--beside
+  .right-column__toggle-visibility.toggle-visibility__right-column--expanded:not(
+    .toggle-visibility__right-column--home
+  ) {
+  transform: translateX(calc(-1 * var(--cpx-cw) * var(--writing-dir-flip, 1))) !important;
+}
+html.cpx-chatw .chat-shell__expanded {
+  min-width: var(--cpx-cw) !important;
+}
+@media screen and (min-width: 920px) {
+  html.cpx-chatw .channel-root--hold-chat + .persistent-player,
+  html.cpx-chatw .channel-root--watch-chat + .persistent-player,
+  html.cpx-chatw .channel-root__info--with-chat .channel-info-content,
+  html.cpx-chatw .channel-root__player--with-chat {
+    width: calc(100% - var(--cpx-cw)) !important;
+  }
+}
+html.cpx-chatw
+  .channel-page__video-player--theatre-mode:not(.channel-page__video-player--theatre-mode-right-column-collapsed) {
+  width: calc(100% - var(--cpx-cw)) !important;
+}
+html.cpx-chatw .persistent-player--theatre:not([style*="width: 100%"]):not([style*="width: 100vw"]) {
+  width: calc(100% - var(--cpx-cw)) !important;
+}
+html.cpx-chatw:not(.cpx-chatleft):has(.channel-root__right-column--expanded)
+  .whispers-open-threads:not(.whispers--theatre-mode) {
+  inset-inline-end: calc(1rem + var(--cpx-cw) - 34rem) !important;
+}
+html.cpx-chatw:not(.cpx-chatleft) .whispers-open-threads.whispers--theatre-mode.whispers--right-column-expanded-beside {
+  inset-inline-end: calc(var(--cpx-cw) + 1rem) !important;
+}
+.cpx-chatw-grip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: -3px;
+  z-index: 20;
+  width: 6px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.cpx-chatw-grip::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 2px;
+  width: 2px;
+  height: 36px;
+  margin-top: -18px;
+  border-radius: 1px;
+  background: #b8a7f0;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.cpx-chatw-grip:hover::after,
+.cpx-chatw-grip.cpx-chatw-grip--drag::after {
+  opacity: 0.9;
+}
+html.cpx-chatw-dragging,
+html.cpx-chatw-dragging * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+html.cpx-chatw-dragging .channel-root__right-column,
+html.cpx-chatw-dragging .right-column__toggle-visibility {
+  transition: none !important;
+}

@@ -1,0 +1,185 @@
+.cpx-lat {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-inline-start: 6px;
+  padding: 0 3px 0 2px;
+  border-radius: 4px;
+  color: var(--cpx-lat-color, inherit);
+  font-family: var(--cpx-lat-family, inherit);
+  font-size: var(--cpx-lat-size, inherit);
+  font-weight: var(--cpx-lat-weight, inherit);
+  line-height: var(--cpx-lat-lh, inherit);
+  letter-spacing: var(--cpx-lat-ls, normal);
+  font-variant-numeric: var(--cpx-lat-num, tabular-nums);
+  white-space: nowrap;
+  vertical-align: bottom;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    color 120ms ease,
+    opacity 160ms ease,
+    background-color 120ms ease;
+}
+.cpx-lat[hidden] {
+  display: none !important;
+}
+div[data-cpx-lat-host][data-cpx-lat-host="live"] {
+  white-space: nowrap;
+}
+.cpx-lat:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.cpx-lat:focus {
+  outline: none;
+}
+.cpx-lat:focus-visible {
+  outline: 2px solid #b8a7f0;
+  outline-offset: 1px;
+}
+.cpx-lat__icon {
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.cpx-lat__icon svg {
+  width: 100%;
+  height: 100%;
+}
+.cpx-lat--na {
+  color: var(--color-text-alt-2, #adadb8);
+  font-weight: 400;
+}
+.cpx-lat--buf {
+  opacity: 0.6;
+}
+.tw-root--theme-light .cpx-lat:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+.tw-root--theme-light .cpx-lat:focus-visible {
+  outline-color: #6f57cf;
+}
+.tw-root--theme-light .cpx-lat--na {
+  color: var(--color-text-alt-2, #53535f);
+}
+div[data-cpx-lat-host][data-cpx-lat-host="embed"] {
+  display: flex;
+  align-items: center;
+}
+.cpx-lat--embed {
+  margin-inline-start: 8px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+.cpx-lat--embed .cpx-lat__icon {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
+}
+.player-controls [data-cpx-lat-host="ovl"],
+.player-controls[data-cpx-lat-host="ovl"] {
+  position: relative;
+}
+.cpx-lat--ovl {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  margin: 0;
+  padding: 2px 6px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+.cpx-lat--ovl .cpx-lat__icon {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
+}
+.cpx-lat--ovl:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+.tw-root--theme-light .cpx-lat--ovl:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+.cpx-lat--ovl.cpx-lat--na {
+  color: rgba(255, 255, 255, 0.75);
+}
+.cpx-lat[data-lv] {
+  padding: 0 5px 0 4px;
+  color: var(--lv-ink);
+  background: var(--lv-f);
+  box-shadow: inset 0 0 0 1px var(--lv-r);
+  text-shadow: none;
+}
+.cpx-lat[data-lv]:hover {
+  background: var(--lv-hf);
+}
+.cpx-lat[data-lv] .cpx-lat__icon {
+  filter: none;
+}
+.cpx-lat[data-lv="catch"] {
+  --lv-ink: #d9cffd;
+  --lv-f: #2a2442;
+  --lv-hf: #352d55;
+  --lv-r: #7e6fc4;
+}
+.cpx-lat[data-lv="warn"] {
+  --lv-ink: #ffbb66;
+  --lv-f: #33240f;
+  --lv-hf: #402e14;
+  --lv-r: #8a5a1c;
+}
+.cpx-lat[data-lv="bad"] {
+  --lv-ink: #ff8a95;
+  --lv-f: #3a1519;
+  --lv-hf: #4a1b20;
+  --lv-r: #8f3540;
+}
+.tw-root--theme-light .cpx-lat[data-lv="catch"] {
+  --lv-ink: #4f36b3;
+  --lv-f: #efeaff;
+  --lv-hf: #e4dcff;
+  --lv-r: #b3a2ef;
+}
+.tw-root--theme-light .cpx-lat[data-lv="warn"] {
+  --lv-ink: #974b05;
+  --lv-f: #fff0dc;
+  --lv-hf: #ffe6c7;
+  --lv-r: #eebf86;
+}
+.tw-root--theme-light .cpx-lat[data-lv="bad"] {
+  --lv-ink: #b81d2c;
+  --lv-f: #ffe8eb;
+  --lv-hf: #ffd9de;
+  --lv-r: #f0a6b0;
+}
+.tw-root--theme-light .cpx-lat--ovl[data-lv="catch"],
+.tw-root--theme-light .cpx-lat--embed[data-lv="catch"] {
+  --lv-ink: #d9cffd;
+  --lv-f: #2a2442;
+  --lv-hf: #352d55;
+  --lv-r: #7e6fc4;
+}
+.tw-root--theme-light .cpx-lat--ovl[data-lv="warn"],
+.tw-root--theme-light .cpx-lat--embed[data-lv="warn"] {
+  --lv-ink: #ffbb66;
+  --lv-f: #33240f;
+  --lv-hf: #402e14;
+  --lv-r: #8a5a1c;
+}
+.tw-root--theme-light .cpx-lat--ovl[data-lv="bad"],
+.tw-root--theme-light .cpx-lat--embed[data-lv="bad"] {
+  --lv-ink: #ff8a95;
+  --lv-f: #3a1519;
+  --lv-hf: #4a1b20;
+  --lv-r: #8f3540;
+}
+.cpx-lat--ovl[data-lv] {
+  padding: 2px 7px 2px 6px;
+}
+.cpx-lat[data-lv].cpx-lat--buf {
+  opacity: 0.75;
+}
+.cpx-lat-menu-hide [data-a-target="player-settings-menu"] {
+  visibility: hidden !important;
+}

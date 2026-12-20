@@ -29,8 +29,6 @@
   },
   "permissions": [
     "storage",
-    "alarms",
-    "declarativeNetRequestWithHostAccess",
     "scripting"
   ],
   "optional_host_permissions": [

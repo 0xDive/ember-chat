@@ -1,0 +1,13 @@
+html.cpx-chatspeed .stream-chat-header #chat-room-header-label {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+}
+.cpx-chatspeed__val {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: default;
+}

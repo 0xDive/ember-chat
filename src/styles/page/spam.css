@@ -1,0 +1,109 @@
+:where(.cpx-spam-show.cpx-spam-bg .cpx-chat .cpx-msg--spam-self) {
+  background-color: var(--cpx-spam-self-bg, rgba(255, 48, 48, 0.251));
+}
+:where(.cpx-spam-show.cpx-spam-bg .cpx-chat .cpx-msg--spam-multi) {
+  background-color: var(--cpx-spam-multi-bg, rgba(48, 80, 255, 0.251));
+}
+.cpx-spam-n {
+  display: none;
+  margin-inline-start: 4px;
+  font-weight: 700;
+  color: var(--cpx-spam-self-n, #ff6a6a);
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cpx-spam-n--multi {
+  color: var(--cpx-spam-multi-n, #5ab0ff);
+  cursor: pointer;
+}
+.cpx-spam-n--multi:hover {
+  text-decoration: underline;
+}
+.cpx-spam-show:not(.cpx-spam-nocount) .cpx-chat .cpx-spam-n {
+  display: inline;
+}
+.cpx-spamlist {
+  --color-text-base: #efeff1;
+  --color-text-alt: #dedee3;
+  --color-text-alt-2: #adadb8;
+  --color-text-link: #bf94ff;
+  --color-text-link-hover: #a970ff;
+  --color-background-base: #18181b;
+  --color-background-alt: #1f1f23;
+  --color-background-alt-2: #26262c;
+  --color-background-interactable-alpha-hover: rgba(83, 83, 95, 0.48);
+  --color-background-interactable-alpha-active: rgba(83, 83, 95, 0.55);
+  --color-background-tooltip: #efeff1;
+  --color-text-tooltip: #0e0e10;
+  display: block;
+  box-sizing: border-box;
+  max-height: min(420px, 60vh);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font:
+    400 13px/20px Inter,
+    Roobert,
+    "Helvetica Neue",
+    Helvetica,
+    Arial,
+    sans-serif;
+  color: #efeff1;
+  text-align: start;
+  user-select: text;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .cpx-spamlist {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  .cpx-spamlist:hover {
+    scrollbar-color: #3a3945 transparent;
+  }
+}
+.cpx-spamlist::-webkit-scrollbar {
+  width: 6px;
+}
+.cpx-spamlist::-webkit-scrollbar-button {
+  display: none;
+}
+.cpx-spamlist::-webkit-scrollbar-track {
+  background: transparent;
+}
+.cpx-spamlist::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 0;
+}
+.cpx-spamlist:hover::-webkit-scrollbar-thumb {
+  background: #3a3945;
+}
+.cpx-spamlist .cpx-msg {
+  padding: 4px 14px 4px 16px;
+}
+.cpx-spamlist .cpx-msg:hover > .cpx-msg__in::before {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 0;
+}
+.cpx-threadlist .cpx-thread__first {
+  border-bottom: 1px solid #2c2b33;
+}
+.cpx-threadlist .cpx-thread__ghost {
+  border-bottom: 1px solid #2c2b33;
+  color: #adadb8;
+  font-style: italic;
+}
+.cpx-threadlist .cpx-thread__who {
+  font-weight: 700;
+  font-style: normal;
+  color: #dedee3;
+  cursor: pointer;
+}
+.cpx-threadlist .cpx-thread__who:hover {
+  text-decoration: underline;
+}
+.cpx-spamlist .cpx-ts {
+  display: inline;
+  color: #6c707a;
+  font-variant-numeric: tabular-nums;
+}
