@@ -1,0 +1,27 @@
+.cpx-shot-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #fff;
+  pointer-events: none;
+  animation: cpx-shot-flash 0.35s ease-out forwards;
+}
+@keyframes cpx-shot-flash {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.cpx-shot-note--err {
+  --cpx-rim: var(--cpx-red);
+}
+.cpx-shot-note--err .cpx-prn__ico {
+  color: var(--cpx-red);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cpx-shot-flash {
+    animation-duration: 0.01s;
+  }
+}

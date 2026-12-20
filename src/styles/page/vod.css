@@ -1,0 +1,46 @@
+[data-cpx-vod-tw] {
+  display: none !important;
+}
+.cpx-vod__msg {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.cpx-vod__msg .cpx-ts {
+  display: none !important;
+}
+.cpx-vod--mention {
+  background-color: var(--cpx-mention-bg, transparent);
+}
+.cpx-vod__msg .cpx-msg--mention {
+  background: none;
+}
+html.cpx-vod-notime .vod-message__header {
+  display: none !important;
+}
+html.cpx-vod-notime .vod-message {
+  padding-left: 16px;
+}
+.video-chat__sync-button {
+  z-index: 20;
+}
+.cpx-clip-bubble {
+  color: #fff;
+  font-size: 14px;
+  line-height: 20px;
+  pointer-events: none;
+}
+.cpx-clip-bubble .cpx-msg__main {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.cpx-clip-bubble .cpx-mod,
+.cpx-clip-bubble .cpx-reply {
+  display: none;
+}
+.cpx-clip-bubble img.cpx-em-img {
+  max-height: 22px;
+  max-width: 70px;
+  object-fit: contain;
+}

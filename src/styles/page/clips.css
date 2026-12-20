@@ -1,0 +1,168 @@
+@media (min-width: 580px) {
+  html.cpx-clip-grid .tw-tower:has(> [data-a-target^="clips-card-"] article [data-a-target="preview-card-image-link"]) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 272px), 1fr));
+    row-gap: 4px;
+    & > :empty:not([data-a-target]) {
+      display: none;
+    }
+    & > [data-a-target^="clips-card-"] {
+      width: auto;
+      min-width: 0;
+      max-width: none;
+    }
+    & > [data-a-target^="clips-card-"] article [data-a-target="preview-card-image-link"] {
+      display: block;
+      aspect-ratio: 16 / 9;
+      border-radius: 7px;
+      overflow: hidden;
+      background: #0e0e10;
+      & .tw-aspect {
+        aspect-ratio: 16 / 9;
+        width: 100%;
+        height: auto;
+      }
+      & .tw-aspect > :first-child:empty {
+        padding-bottom: 56.25% !important;
+      }
+      & :is(img, video) {
+        object-fit: contain;
+        width: 100%;
+        height: 100%;
+      }
+    }
+    & > [data-a-target^="clips-card-"] article:is(:hover, :focus-within) [data-a-target="preview-card-image-link"] {
+      outline: 2px solid #b8a7f0;
+      outline-offset: 1px;
+    }
+  }
+  html.cpx-clip-grid.tw-root--theme-light
+    .tw-tower
+    > [data-a-target^="clips-card-"]
+    article:is(:hover, :focus-within)
+    [data-a-target="preview-card-image-link"] {
+    outline-color: #6f57cf;
+  }
+}
+html.cpx-clip-grid [data-a-target="portrait-clip-grid"],
+html.cpx-clip-grid [data-a-target="portrait-clip-grid-placeholder"] {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr));
+  gap: 20px 16px;
+}
+html.cpx-clip-grid [data-a-target="portrait-clip-grid"] > [data-a-target^="portrait-clips-card-"] {
+  min-width: 0;
+  & .tw-hover-accent-effect a[href] {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    background: #101013;
+    overflow: hidden;
+  }
+  & .tw-hover-accent-effect a[href] > img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  & a:focus-visible {
+    outline: 2px solid var(--color-text-link, #bf94ff);
+    outline-offset: 2px;
+  }
+  & .cpx-clip-art {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: #fff;
+    font:
+      600 12px/18px Inter,
+      "Segoe UI",
+      sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  & .cpx-clip-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    background: #101013;
+  }
+  & .cpx-clip-ready .cpx-clip-cover {
+    opacity: 1;
+  }
+  & .cpx-clip-art > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    position: absolute;
+    bottom: 8px;
+    padding: 1px 6px;
+    background: rgb(9 9 12 / 80%);
+    border-radius: 5px;
+  }
+  & .cpx-clip-time {
+    right: 8px;
+  }
+  & .cpx-clip-views {
+    left: 8px;
+  }
+  & > .tw-hover-accent-effect + div,
+  & > .tw-hover-accent-effect + div > div:has(a[href*="/clip/"]) {
+    min-height: 0;
+    height: auto;
+  }
+  & .cpx-clip-by {
+    display: flex;
+    align-items: baseline;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 13px;
+    line-height: 19px;
+    color: var(--color-text-alt-2, #adadb8);
+    white-space: nowrap;
+  }
+  & .cpx-clip-author {
+    display: flex;
+    gap: 4px;
+    min-width: 0;
+    align-items: baseline;
+  }
+  & .cpx-clip-author > :last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--color-text-link, #bf94ff);
+    font-weight: 500;
+  }
+  & .cpx-clip-author a:hover {
+    text-decoration: underline;
+  }
+  & .cpx-clip-author + time::before {
+    content: "·";
+    padding: 0 6px;
+  }
+  & .cpx-clip-by time {
+    flex: 0 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  & > div:has(a[href*="/directory/category/"]) a[href*="/directory/category/"] p {
+    color: var(--color-text-alt-2, #adadb8);
+    font-size: 13px;
+  }
+  & .cpx-clip-views::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border: 1.4px solid currentColor;
+    border-radius: 80% 10%;
+    transform: rotate(45deg);
+    background: radial-gradient(circle, currentColor 32%, transparent 36%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cpx-clip-art .cpx-clip-cover {
+    transition: opacity 0.16s ease;
+  }
+}

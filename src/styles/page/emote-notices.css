@@ -1,0 +1,20 @@
+.cpx-stvn__name {
+  color: var(--color-text-base);
+}
+.cpx-stvn__old {
+  color: var(--color-text-alt-2);
+}
+.cpx-stvn__item {
+  white-space: nowrap;
+}
+.cpx-stvn .cpx-em {
+  margin-inline-end: 3px;
+}
+.cpx-stvn img.cpx-em-img {
+  width: auto;
+  height: 20px;
+}
+.cpx-stvn__item--gone .cpx-em {
+  opacity: 0.5;
+  filter: grayscale(1);
+}

@@ -1,0 +1,15 @@
+img.cpx-xb {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  max-width: none;
+  margin: 0;
+  margin-inline-end: 3px;
+  margin-bottom: 1.5px;
+  vertical-align: middle;
+  border: 0;
+  -webkit-user-drag: none;
+}
+img.cpx-xb-colored {
+  border-radius: 2px;
+}

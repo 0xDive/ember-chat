@@ -1,0 +1,45 @@
+html.cpx-noshade .video-player .top-bar,
+html.cpx-noshade .video-player .player-controls {
+  background: none !important;
+}
+html.cpx-noshade .video-player .top-bar :is(p, a),
+html.cpx-noshade .video-player .player-controls p {
+  text-shadow:
+    0 0 2px rgba(0, 0, 0, 0.6),
+    0 1px 2px rgba(0, 0, 0, 0.5);
+}
+html.cpx-noshade .video-player :is(.top-bar, .player-controls) :is(.tw-pill, [class*="ScChannelStatusTextIndicator"]),
+html.cpx-noshade
+  .video-player
+  :is(.top-bar, .player-controls)
+  :is(.tw-pill, [class*="ScChannelStatusTextIndicator"])
+  * {
+  text-shadow: none;
+}
+html.cpx-noshade .video-player .player-controls button:not(:has([data-a-target="tw-core-button-label-text"])) svg {
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.55)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+html.cpx-noshade .video-player .player-controls :is(.vod-seekbar-time-labels, [style*="user-select"]) > p {
+  align-self: center;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #0e0e10;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow: none;
+}
+html.cpx-noshade
+  .video-player
+  :is(.player-controls, .top-bar)
+  [class*="ScButtonIcon"]:not([data-a-target="player-settings-menu"] *) {
+  --color-background-button-text-hover: rgba(14, 14, 16, 0.75);
+  --color-background-button-text-active: rgba(14, 14, 16, 0.9);
+  --color-background-button-overlay-text-hover: rgba(14, 14, 16, 0.75);
+  --color-background-button-overlay-text-active: rgba(14, 14, 16, 0.9);
+}
+html.cpx-noshade .video-player .cpx-lat--ovl:hover {
+  background: rgba(14, 14, 16, 0.75);
+}

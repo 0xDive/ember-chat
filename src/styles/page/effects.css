@@ -1,0 +1,56 @@
+.cpx-fx > img:not(.cpx-em-zw) {
+  max-width: none;
+  object-fit: fill;
+}
+.cpx-fx > img.cpx-em-zw {
+  max-width: none;
+  object-fit: fill;
+}
+.cpx-fx-tf {
+  transform: var(--cpx-fx-still, none);
+}
+.cpx-fx-color {
+  filter: var(--cpx-fx-filter, none);
+}
+.cpx-fx-anim {
+  animation-name: var(--cpx-fx-an);
+  animation-duration: var(--cpx-fx-ad);
+  animation-timing-function: linear;
+  animation-delay: var(--cpx-fx-delay, 0ms);
+  animation-iteration-count: infinite;
+}
+.cpx-fx-strip {
+  overflow: hidden;
+}
+.cpx-fx-strip > img:not(.cpx-em-zw) {
+  visibility: hidden;
+}
+.cpx-fx-strip::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 200%;
+  height: 100%;
+  background: var(--cpx-fx-src) 0 0 / 50% 100% repeat-x;
+  animation: cpx-fx-strip 500ms linear infinite;
+  animation-delay: var(--cpx-fx-sdelay, 0ms);
+}
+@keyframes cpx-fx-strip {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.cpx-noanim .cpx-fx-anim,
+.cpx-noanim .cpx-fx-strip::before {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cpx-fx-anim,
+  .cpx-fx-strip::before {
+    animation: none;
+  }
+}

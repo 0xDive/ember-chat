@@ -1,0 +1,13 @@
+.cpx-clipchat .cpx-cfeed__scroll {
+  padding: 6px 0 8px;
+}
+.cpx-clipchat .cpx-cfeed__list .cpx-msg {
+  padding: 3px 10px 3px 12px;
+}
+.cpx-clipchat .cpx-ts {
+  display: none;
+}
+.cpx-clipchat .cpx-cfeed__scroll {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 18px);
+}

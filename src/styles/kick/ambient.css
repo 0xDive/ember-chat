@@ -1,0 +1,183 @@
+@property --cpx-amb-k {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.cpx-amb-l {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+.cpx-amb-b {
+  position: fixed;
+  z-index: -1;
+}
+.cpx-amb-a {
+  z-index: 0;
+}
+.cpx-amb-dwrap {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+html.cpx-amb-shown .cpx-amb-l {
+  opacity: 1;
+  transition: opacity 900ms cubic-bezier(0.2, 0, 0, 1);
+}
+html.cpx-amb-hold .cpx-amb-l {
+  opacity: 0 !important;
+  transition: opacity 150ms ease !important;
+}
+html.cpx-amb-pxin .cpx-amb-l,
+html.cpx-amb-pxout .cpx-amb-l {
+  --cpx-c: 24px;
+  -webkit-mask-size: calc(var(--cpx-c) * 16) calc(var(--cpx-c) * 16);
+  mask-size: calc(var(--cpx-c) * 16) calc(var(--cpx-c) * 16);
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+}
+html.cpx-amb-pxin .cpx-amb-l {
+  animation: cpx-mz-in 300ms steps(1, end) both;
+}
+html.cpx-amb-pxout .cpx-amb-l {
+  animation: cpx-mz-out 300ms steps(1, end) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cpx-amb-l,
+  html.cpx-amb-shown .cpx-amb-l {
+    transition: none;
+  }
+  html.cpx-amb-pxin .cpx-amb-l,
+  html.cpx-amb-pxout .cpx-amb-l {
+    animation: none;
+  }
+}
+html.cpx-amb-page {
+  transition: --cpx-amb-k 450ms ease;
+}
+html.cpx-amb-page.cpx-amb-shown {
+  --cpx-amb-k: 1;
+  transition-duration: 700ms;
+}
+html.cpx-amb-page body {
+  background-color: color-mix(in srgb, #070709 calc(var(--cpx-amb-k) * 100%), rgb(9, 11, 15)) !important;
+}
+html.cpx-amb-page main {
+  isolation: isolate;
+  background-color: color-mix(in srgb, #070709 calc(var(--cpx-amb-k) * 100%), transparent);
+}
+.cpx-kamb-page {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+html.cpx-amb-shown #injected-channel-player,
+html.cpx-amb-shown #injected-channel-player > div {
+  background-color: transparent !important;
+}
+html.cpx-amb-page nav.fixed.top-0 {
+  background-color: color-mix(in srgb, rgba(11, 15, 21, 0.5) calc(var(--cpx-amb-k) * 100%), rgb(9, 11, 15)) !important;
+  text-shadow:
+    0 0 2px rgba(0, 0, 0, calc(0.5 * var(--cpx-amb-k))),
+    0 1px 2px rgba(0, 0, 0, calc(0.45 * var(--cpx-amb-k)));
+}
+html.cpx-amb-page nav.fixed.top-0 input {
+  text-shadow: none;
+}
+html.cpx-amb-page #sidebar-wrapper {
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, rgba(12, 17, 24, 0.4) calc(var(--cpx-amb-k) * 100%), rgb(9, 11, 15)) 0,
+    color-mix(in srgb, rgba(10, 14, 19, 0.6) calc(var(--cpx-amb-k) * 100%), rgb(9, 11, 15)) 12px
+  ) !important;
+  text-shadow:
+    0 0 2px rgba(0, 0, 0, calc(0.5 * var(--cpx-amb-k))),
+    0 1px 2px rgba(0, 0, 0, calc(0.45 * var(--cpx-amb-k)));
+}
+html.cpx-amb-dim1 nav.fixed.top-0 > *,
+html.cpx-amb-dim2 nav.fixed.top-0 > *,
+html.cpx-amb-dim1 #sidebar-wrapper > *,
+html.cpx-amb-dim2 #sidebar-wrapper > * {
+  filter: brightness(calc(1 - var(--cpx-amb-veil, 0.22) * var(--cpx-amb-k)));
+  transition: filter 150ms ease;
+}
+html.cpx-amb-dim1 nav.fixed.top-0 {
+  --cpx-amb-veil: 0.22;
+}
+html.cpx-amb-dim1 #sidebar-wrapper {
+  --cpx-amb-veil: 0.26;
+}
+html.cpx-amb-dim2 nav.fixed.top-0 {
+  --cpx-amb-veil: 0.42;
+}
+html.cpx-amb-dim2 #sidebar-wrapper {
+  --cpx-amb-veil: 0.48;
+}
+html.cpx-amb-page nav.fixed.top-0:is(:hover, :focus-within, .cpx-amb-open) > *,
+html.cpx-amb-page #sidebar-wrapper:is(:hover, :focus-within, .cpx-amb-open) > * {
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.cpx-amb-page {
+    transition-duration: 150ms !important;
+  }
+}
+.cpx-mz {
+  --cpx-mz-o: none !important;
+  --cpx-mz-i: none !important;
+  border-radius: 8px;
+}
+.cpx-mz.cpx-mzj {
+  border-radius: 14px;
+}
+.cpx-mz::before,
+.cpx-mz::after {
+  border-radius: inherit;
+  clip-path: none;
+  image-rendering: auto;
+  background-image: none !important;
+}
+.cpx-mz::after {
+  border-radius: max(0px, var(--ember-radius, 8px) - 1px);
+}
+.cpx-mz.cpx-mzj {
+  --ember-radius: 14px;
+}
+@keyframes ember-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ember-out {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cpx-mz-in {
+    animation: ember-in 115ms ease-out both;
+  }
+  .cpx-mz-out {
+    animation: ember-out 80ms ease-in both;
+    pointer-events: none;
+  }
+}
+.cpx-navbtn__plus svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

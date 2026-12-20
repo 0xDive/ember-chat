@@ -1,0 +1,289 @@
+.cpx-win {
+  position: fixed;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  --cpx-c: 8px;
+  color: var(--fg);
+}
+.cpx-win:focus-within,
+.cpx-win--pinned {
+  --cpx-rim: #4a4952;
+}
+.cpx-win__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 40px;
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid var(--line);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.cpx-dragging,
+.cpx-dragging .cpx-win__head {
+  cursor: grabbing;
+}
+.cpx-win__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--title);
+}
+.cpx-win__actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+.cpx-win__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.cpx-win--bare .cpx-win__body {
+  padding: 0;
+}
+.cpx-win--frameless .cpx-win__body {
+  cursor: default;
+}
+.cpx-modal-wrap {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(8, 8, 11, 0.6);
+  transition: opacity var(--t) var(--ease);
+}
+.cpx-ui--light .cpx-modal-wrap {
+  background: rgba(14, 14, 17, 0.38);
+}
+.cpx-modal-wrap.cpx-in,
+.cpx-modal-wrap.cpx-out {
+  opacity: 0;
+}
+.cpx-modal-wrap.cpx-out {
+  pointer-events: none;
+}
+.cpx-no-appear .cpx-modal-wrap {
+  transition: none;
+}
+.cpx-modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 380px;
+  max-width: 100%;
+  max-height: 100%;
+  --cpx-c: 8px;
+  color: var(--fg);
+}
+.cpx-modal--danger {
+  --cpx-rim: #592c33;
+}
+.cpx-modal__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex: none;
+  padding: 14px 10px 2px 18px;
+}
+.cpx-modal__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-top: 4px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--title);
+}
+.cpx-modal__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 8px 18px 2px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--fg2);
+  line-height: 1.5;
+}
+.cpx-modal__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: none;
+  padding: 16px 18px 18px;
+}
+.cpx-modal__foot--stack {
+  flex-direction: column;
+}
+.cpx-modal__head + .cpx-modal__foot {
+  padding-top: 10px;
+}
+.cpx-toasts {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.cpx-toast {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(360px, 100%);
+  padding: 9px 12px 9px 10px;
+  --cpx-c: 4px;
+  color: var(--fg);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  pointer-events: auto;
+  cursor: default;
+}
+.cpx-toast__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--cpx-lav);
+}
+.cpx-toast--ok .cpx-toast__icon {
+  color: var(--cpx-green);
+}
+.cpx-toast--error {
+  --cpx-rim: #5e3139;
+}
+.cpx-toast--error .cpx-toast__icon {
+  color: var(--cpx-red);
+}
+.cpx-toast__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cpx-toast--link {
+  cursor: pointer;
+}
+.cpx-toast--link:hover {
+  --cpx-rim: var(--cpx-lav);
+}
+.cpx-toast--link:hover .cpx-toast__text {
+  color: var(--cpx-lav-ink);
+}
+.cpx-toast__x {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: -4px -6px -4px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cpx-muted);
+  cursor: pointer;
+}
+.cpx-toast__x:hover {
+  color: var(--cpx-ink);
+}
+.cpx-toast__x:focus-visible {
+  outline: 2px solid var(--cpx-lav);
+  outline-offset: 1px;
+}
+.cpx-toast__action {
+  position: relative;
+  flex: none;
+  margin-left: 2px;
+  padding: 5px 10px;
+  border: 0;
+  background: transparent;
+  --cpx-c: 3px;
+  color: var(--cpx-lav-ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cpx-modal.cpx-cf-modal {
+  font-size: clamp(15px, calc(0.8vmin + 8px), 26px);
+}
+.cpx-cf-modal .cpx-modal__head {
+  padding: 1.1em 1.4em 0.2em;
+}
+.cpx-cf-modal .cpx-modal__title {
+  padding-top: 0;
+  font-size: 1.45em;
+}
+.cpx-cf-modal .cpx-modal__body {
+  padding: 0.5em 1.4em 0;
+}
+.cpx-cf-modal .cpx-modal__foot {
+  padding: 1.1em 1.4em 1.3em;
+}
+.cpx-cf-modal .cpx-btn {
+  height: 2.5em;
+  padding: 0 1.3em;
+  gap: 0.5em;
+  font-size: 0.9em;
+}
+.cpx-cf {
+  line-height: 1.5;
+}
+.cpx-cf__intro {
+  margin: 0 0 0.6em;
+}
+.cpx-cf__list {
+  margin: 0;
+  padding: 0 0 0 1.3em;
+}
+.cpx-cf__row {
+  margin: 0 0 0.35em;
+}
+.cpx-cf__row > b {
+  color: var(--cpx-ink);
+}
+.cpx-cf__act {
+  display: flex;
+  justify-content: center;
+  margin: 1.2em 0 0.2em;
+}
+.cpx-cf-modal .cpx-cf__open {
+  height: 2.9em;
+  padding: 0 1.6em;
+  font-size: 1em;
+}
+.cpx-cf-modal .cpx-cf__open svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+.cpx-cf__keys {
+  margin: 0;
+  text-align: center;
+  color: var(--cpx-ink);
+}
+.cpx-cf__keys kbd {
+  display: inline-block;
+  margin-left: 0.3em;
+  padding: 0.15em 0.55em;
+  border: 1px solid var(--cpx-lav);
+  border-radius: 4px;
+  color: var(--cpx-lav-ink);
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+}

@@ -1,0 +1,72 @@
+html.cpx-chatleft div:has(> main.twilight-main) > div:has(> .right-column) {
+  order: 1;
+}
+html.cpx-chatleft main.twilight-main {
+  order: 2;
+}
+html.cpx-chatleft div:has(> main.twilight-main) > div:has(> .side-nav) {
+  order: 3;
+}
+html.cpx-chatleft
+  .right-column--beside:not(.right-column--theatre)
+  .channel-root__right-column.channel-root__right-column--expanded {
+  transform: translateX(-100%) !important;
+  z-index: 2 !important;
+}
+html.cpx-chatleft
+  .right-column--beside:not(.right-column--theatre)
+  .channel-root__right-column.channel-root__right-column--expanded[style*="transform:"] {
+  transform: none !important;
+}
+html.cpx-chatleft .channel-root__right-column > div:not([class*="cpx-"]):not(.celebration__overlay) {
+  border-left-width: 0 !important;
+  border-right: 1px solid var(--color-border-base, rgba(255, 255, 255, 0.06)) !important;
+}
+html.cpx-chatleft .cpx-chatw-grip {
+  inset-inline-start: auto;
+  inset-inline-end: -3px;
+}
+html.cpx-chatleft .cpx-chatw-grip::after {
+  inset-inline-start: auto;
+  inset-inline-end: 2px;
+}
+html.cpx-chatleft
+  .right-column--beside:not(.right-column--theatre)
+  .right-column__toggle-visibility.toggle-visibility__right-column.toggle-visibility__right-column--expanded:not(
+    .toggle-visibility__right-column--home
+  ) {
+  transform: none !important;
+}
+html.cpx-chatleft .right-column--beside .right-column__toggle-visibility.toggle-visibility__right-column--home {
+  transform: translateX(-10rem) !important;
+}
+html.cpx-chatleft .right-column--collapsed .right-column__toggle-visibility {
+  left: 1rem !important;
+  right: auto !important;
+}
+html.cpx-chatleft .right-column__toggle-visibility svg,
+html.cpx-chatleft .side-nav .collapse-toggle svg {
+  transform: scaleX(-1);
+}
+@media screen and (min-width: 920px) {
+  html.cpx-chatleft .channel-root__player--with-chat,
+  html.cpx-chatleft:not(.cpx-cb) .channel-root--watch-chat + .persistent-player:not(.persistent-player--theatre),
+  html.cpx-chatleft .channel-root--hold-chat + .persistent-player:not(.persistent-player--theatre) {
+    left: var(--cpx-cw, 34rem) !important;
+  }
+  html.cpx-chatleft .channel-root__info--with-chat .channel-info-content {
+    margin-inline-start: var(--cpx-cw, 34rem);
+  }
+}
+html.cpx-chatleft .whispers-open-threads.whispers--right-column-expanded-beside {
+  inset-inline-end: 1rem !important;
+}
+html.cpx-chatleft .right-column--theatre {
+  left: 0 !important;
+  right: auto !important;
+}
+html.cpx-chatleft .persistent-player--theatre {
+  inset-inline-start: auto !important;
+  left: auto !important;
+  right: 0 !important;
+}
