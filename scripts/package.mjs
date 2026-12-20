@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { deepStrictEqual } from 'node:assert';
 import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -53,8 +54,25 @@ try {
     if (env.WEB_EXT_API_KEY === env.WEB_EXT_API_SECRET)
       throw Error('AMO issuer and secret must be different');
   } else args.push('--filename', 'ember' + suffix);
-  const result = spawnSync(process.execPath, args, {env, stdio:'inherit'});
-  if (result.status !== 0) throw result.error || Error('web-ext failed');
+  if (sign && env.AMO_RECOVER === 'true') {
+    const { default: Client, JwtApiAuth } = await import('../node_modules/web-ext/lib/util/submit-addon.js');
+    const client = new Client({
+      apiAuth: new JwtApiAuth({apiKey: env.WEB_EXT_API_KEY, apiSecret: env.WEB_EXT_API_SECRET}),
+      baseUrl: new URL('https://addons.mozilla.org/api/v5/'),
+      downloadDir: temp
+    });
+    const id = manifest.browser_specific_settings.gecko.id;
+    const url = new URL('addon/' + encodeURIComponent(id) + '/versions/' + version + '/', client.apiUrl);
+    const approved = await client.fetchJson(url);
+    const file = new URL(approved.file.url);
+    if (approved.version !== version || approved.channel !== 'unlisted' ||
+        approved.file.status !== 'public' || file.origin !== client.apiUrl.origin)
+      throw Error('Expected approved unlisted version from Mozilla');
+    await client.downloadSignedFile(file, id);
+  } else {
+    const result = spawnSync(process.execPath, args, {env, stdio:'inherit'});
+    if (result.status !== 0) throw result.error || Error('web-ext failed');
+  }
   const packages = readdirSync(temp).filter(name => name.endsWith(suffix));
   if (packages.length !== 1) throw Error('Expected one ' + suffix);
   const path = join(temp, packages[0]);
@@ -70,7 +88,8 @@ try {
       }
       if (!files.delete(file)) throw Error('Unexpected entry: ' + file);
       const content = await buffer(await zip.openReadStreamPromise(entry));
-      if (!content.equals(readFileSync(join(source, file)))) throw Error('Changed entry: ' + file);
+      if (sign && file === 'manifest.json') deepStrictEqual(JSON.parse(content), manifest);
+      else if (!content.equals(readFileSync(join(source, file)))) throw Error('Changed entry: ' + file);
     }
   } finally { zip.close(); }
   if (files.size) throw Error('Missing entries: ' + [...files].join(', '));

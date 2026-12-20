@@ -1,6 +1,11 @@
 name: Sign and release
 on:
   workflow_dispatch:
+    inputs:
+      recover:
+        description: Download an already approved Mozilla version without resubmitting
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -35,6 +40,7 @@ jobs:
       - run: npm run test:chromium
       - name: Sign with Mozilla
         env:
+          AMO_RECOVER: ${{ inputs.recover }}
           AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
           AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
         run: npm run sign
