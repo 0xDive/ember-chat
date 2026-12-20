@@ -87,6 +87,13 @@ export default function commonSettingsInterface(CPX) {
       hint: { ru: "«Активные каналы» и рекомендуемые категории", en: "Recommended channels and categories" },
     },
     {
+      key: "ui.sideNoActive",
+      type: "bool",
+      def: false,
+      label: { ru: "Скрыть «Активные каналы»", en: "Hide active channels" },
+      hint: { ru: "Оставить рекомендуемые категории", en: "Keep recommended categories visible" },
+    },
+    {
       key: "ui.sideNoSimilar",
       type: "bool",
       def: false,

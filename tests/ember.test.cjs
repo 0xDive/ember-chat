@@ -280,6 +280,11 @@ test("background skips disabled integrations while preserving startup order", as
   assert.deepEqual(started, ["first", "last"]);
 });
 
+test("default spam exceptions include twirapp and dotboty", (t) => {
+  const bots = mainWorld(t).settingsDefaults()["spam.ignoreUsers"].split(" ");
+  for (const login of ["twirapp", "dotboty"]) assert.ok(bots.includes(login));
+});
+
 test("7TV images release queue slots on completion and cancellation", (t) => {
   const api = mainWorld(t);
   const img = api.el("img");

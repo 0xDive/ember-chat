@@ -23,6 +23,12 @@ html.cpx-ui-turbo
 .side-nav .side-nav__scrollable_content::-webkit-scrollbar {
   display: none;
 }
+html.cpx-ui-active-channels .side-nav-section[aria-label="Активные каналы"],
+html.cpx-ui-active-channels
+  .side-nav-section:not([data-cpx-side="similar"]):has(
+    [data-test-selector="recommended-channel"],
+    [data-a-id^="recommended-channel-"]
+  ),
 html.cpx-ui-recs .side-nav-section[data-cpx-side="recs"],
 html.cpx-ui-similar .side-nav-section[data-cpx-side="similar"],
 html.cpx-ui-showall .side-nav-section[data-cpx-side="followed"] .side-nav-show-more-toggle__button,
