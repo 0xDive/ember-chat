@@ -1,3 +1,4 @@
+import { registerBackground } from "../viewer/background.ts";
 import bgRouter from "../bg/router.js";
 import bgSites from "../bg/sites.js";
 import bgSettings from "../bg/settings.js";
@@ -42,3 +43,5 @@ bgPoints(CPX);
 installModerationChannels(CPX);
 bgRoles(CPX);
 bgStart(CPX);
+
+registerBackground();

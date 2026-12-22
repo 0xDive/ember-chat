@@ -2,6 +2,8 @@ import { build } from "esbuild";
 import { readFileSync, rmSync, cpSync } from "node:fs";
 
 const { version } = JSON.parse(readFileSync("package.json"));
+const twirClientId = process.env.TWIR_CLIENT_ID?.trim() || "";
+if (twirClientId && !/^[a-zA-Z0-9_-]{1,160}$/.test(twirClientId)) throw Error("Invalid TWIR_CLIENT_ID");
 const entries = [
   "main.js",
   "kick.js",
@@ -30,5 +32,5 @@ await build({
   charset: "utf8",
   target: ["firefox142", "chrome120"],
   external: ["*.woff2", "*.svg"],
-  define: { __VERSION__: JSON.stringify(version) },
+  define: { __TWIR_CLIENT_ID__: JSON.stringify(twirClientId), __VERSION__: JSON.stringify(version) },
 });
