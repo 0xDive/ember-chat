@@ -408,3 +408,99 @@ test("retired services and their browser permissions stay out of the extension",
   ])
     assert.ok(api.settingsDefs.has(key), key);
 });
+
+test("emote tabs isolate providers and streamers, while search includes all sets", async (t) => {
+  const api = mainWorld(t);
+  const native = (id, name, tokens) => ({
+    id,
+    owner: { id, login: name },
+    emotes: tokens.map((token) => ({ id: token, token, type: "SUBSCRIPTIONS" })),
+  });
+  let inputSets = [native("1", "alice", ["aliceOne", "aliceTwo"]), native("2", "bob", ["bobWave"])];
+  api.chat = {
+    state: { channelId: "1", login: "alice", me: { id: "3" } },
+    controller: () => ({ props: { emoteSetsData: { emoteSets: [native("1", "alice", ["aliceOne", "aliceThree"])] } } }),
+  };
+  api.input.provider = () => ({ props: { emotes: inputSets } });
+  api.twitchEmoteSets.load = async () => {};
+  api.cosm.personalSets = () => [];
+  api.cosm.user = () => {};
+  const catalog = (scope) => {
+    const data = { v: 1, merged: new Map() };
+    for (const [key, p] of [
+      ["stv", "7tv"],
+      ["bttv", "bttv"],
+      ["ffz", "ffz"],
+    ]) {
+      const item = { p, n: "Same", i: scope + p, w: 28, h: 28 };
+      data[key] = new Map([[item.n, item]]);
+      data.merged.set(item.n, item);
+    }
+    return data;
+  };
+  const channel = catalog("channel"),
+    global = catalog("global");
+  api.emotes.channel = () => channel;
+  api.emotes.global = () => global;
+  const model = api.emoteMenu.model({ q: "same" });
+  assert.equal(model.results.length, 6);
+  assert.equal(model.sections.find((s) => s.id === "tw:o:1").items.length, 3);
+  assert.equal(model.sections.find((s) => s.id === "tw:o:2").items[0].n, "bobWave");
+  inputSets = [inputSets[0], native("2", "bob", ["bobNew"])];
+  assert.equal(api.emoteMenu.model({ q: "bobNew" }).results.length, 1);
+  let menu;
+  api.ui.popover = ({ content }) => {
+    menu = content;
+    content.ownerDocument.body.append(content);
+    for (const scroll of menu.querySelectorAll(".cpx-emm-scroll"))
+      Object.defineProperty(scroll, "clientWidth", { value: 330 });
+    return { open: true };
+  };
+  api.emoteMenu.open();
+  const select = (id) => menu.querySelector('[data-nav="' + id + '"]').click();
+  const active = () => menu.querySelector('.cpx-emm-sideb[aria-selected="true"]')?.dataset.nav;
+  assert.equal(active(), "ch:7tv");
+  for (const id of ["ch:bttv", "gl:ffz", "tw:o:1", "tw:o:2"]) {
+    select(id);
+    assert.equal(active(), id);
+    assert.equal(menu.querySelectorAll(".cpx-emm-head").length, 1);
+    assert.equal(menu.querySelector(".cpx-emm-head__n").textContent, id === "tw:o:1" ? "3" : "1");
+  }
+  const input = menu.querySelector(".cpx-emm-search input");
+  input.value = "same";
+  input.dispatchEvent(new menu.ownerDocument.defaultView.Event("input", { bubbles: true }));
+  assert.equal(menu.querySelector(".cpx-emm-head__n").textContent, "6");
+  select("gl:bttv");
+  assert.equal(input.value, "");
+  assert.equal(active(), "gl:bttv");
+  const tab = menu.querySelector('.cpx-emm-sideb[aria-selected="true"]');
+  tab.dispatchEvent(new menu.ownerDocument.defaultView.KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+  assert.equal(active(), "gl:ffz");
+  select("ch:7tv");
+  assert.ok(menu.querySelector(".cpx-emm-cell").dataset.cpxTip.includes("FFZ"));
+  channel.stv.set("OtherCode", { ...channel.stv.get("Same"), n: "OtherCode" });
+  assert.equal(api.emoteMenu.model({ q: "OtherCode" }).results.length, 1);
+});
+
+test("anonymous Twitch picker exposes global emotes without private sets", (t) => {
+  const api = mainWorld(t);
+  api.chat = { state: null };
+  api.twitch.me = () => null;
+  api.input.provider = () => ({
+    props: {
+      emotes: [
+        {
+          id: "0",
+          emotes: [
+            { id: "25", token: "Kappa", type: "GLOBALS" },
+            { id: "33", token: "memberOnly", type: "SUBSCRIPTIONS" },
+          ],
+        },
+      ],
+    },
+  });
+  const sets = api.twitchEmoteSets.sets();
+  assert.equal(sets.length, 1);
+  assert.equal(sets[0].emotes.length, 1);
+  assert.equal(sets[0].emotes[0].token, "Kappa");
+});

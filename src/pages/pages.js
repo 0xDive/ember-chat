@@ -836,10 +836,33 @@ export default function installPages(CPX) {
     const fld = (kids, cls) => el("span", { class: "fld cpx-mz cpx-k1 cpx-t-field" + (cls ? " " + cls : "") }, kids);
 
     function settingInput(d, values, lang) {
-      const set = (v) => {
+      let saved = values[d.key];
+      let revision = 0;
+      const set = async (v) => {
+        const request = ++revision;
         values[d.key] = v;
         applyDeps();
-        return CPX.ext.call("settings.set", { changes: { [d.key]: v } });
+        try {
+          await CPX.ext.call("settings.set", { changes: { [d.key]: v } });
+          saved = v;
+          if (request === revision) input.closest(".srow")?.querySelector(".save-error")?.remove();
+          return true;
+        } catch {
+          if (request !== revision) return false;
+          values[d.key] = saved;
+          input.cpxSync(saved);
+          applyDeps();
+          const row = input.closest(".srow")?.querySelector(".srow__text");
+          if (row && !row.querySelector(".save-error"))
+            row.appendChild(
+              el("span", {
+                class: "srow__hint srow__caution save-error",
+                role: "alert",
+                text: lang === "ru" ? "Не удалось сохранить. Попробуйте ещё раз." : "Could not save. Please try again.",
+              }),
+            );
+          return false;
+        }
       };
       let input;
       let focusEl = null;
@@ -859,8 +882,7 @@ export default function installPages(CPX) {
             if (DC.supported && d.key === "card.otherRoles") access.data_collection = CPX.ROLE_DATA;
             try {
               if (await chrome.permissions.request(access)) {
-                await set(true);
-                input.checked = true;
+                input.checked = await set(true);
               }
             } catch (_) {
               input.checked = false;
@@ -880,8 +902,7 @@ export default function installPages(CPX) {
         );
         s.value = values[d.key];
         s.addEventListener("change", async () => {
-          await set(s.value);
-          if (d.key === "general.lang") location.reload();
+          if ((await set(s.value)) && d.key === "general.lang") location.reload();
         });
         input = fld([s, el("span", { class: "fld__chev", "aria-hidden": "true" }, [icon("chev", 15)])], "fld--sel");
         focusEl = s;
@@ -971,14 +992,17 @@ export default function installPages(CPX) {
           ? el("textarea", { rows: d.rows, maxlength: d.max || 500, spellcheck: "false" })
           : el("input", { type: "text", maxlength: d.max || 500 });
         f.value = values[d.key];
-        f.addEventListener("change", () => set(f.value));
+        f.addEventListener("input", () => set(f.value));
         input = fld([f], d.rows ? "fld--area" : "");
         focusEl = f;
         sync = (v) => !typing(f) && (f.value = v);
       } else {
         return null;
       }
-      input.cpxSync = sync;
+      input.cpxSync = (value) => {
+        saved = value;
+        sync(value);
+      };
       input.cpxFocus = focusEl || input;
       return input;
     }

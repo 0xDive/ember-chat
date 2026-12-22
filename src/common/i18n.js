@@ -1,13 +1,13 @@
+export function detectLanguage(pref) {
+  if (pref === "ru" || pref === "en") return pref;
+  const nav = (typeof navigator !== "undefined" && (navigator.language || "")) || "";
+  return /^(ru|uk|be|kk)\b/i.test(nav) ? "ru" : "en";
+}
+
 export default function commonI18n(CPX) {
   CPX.i18n = (() => {
     const dict = { ru: Object.create(null), en: Object.create(null) };
-    let lang = detect("auto");
-
-    function detect(pref) {
-      if (pref === "ru" || pref === "en") return pref;
-      const nav = (typeof navigator !== "undefined" && (navigator.language || "")) || "";
-      return /^(ru|uk|be|kk)\b/i.test(nav) ? "ru" : "en";
-    }
+    let lang = detectLanguage("auto");
 
     function add(tables) {
       for (const l in tables) {
@@ -39,7 +39,7 @@ export default function commonI18n(CPX) {
       t,
       plural,
       setLang(pref) {
-        lang = detect(pref);
+        lang = detectLanguage(pref);
       },
       get lang() {
         return lang;

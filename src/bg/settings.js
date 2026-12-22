@@ -3,6 +3,35 @@ export default function bgSettings(CPX) {
     const log = CPX.log("settings");
     const STORAGE_KEY = "settings";
 
+    // Firefox and Zen run a background document. Keep one local recovery copy
+    // in the extension origin, separate from storage.local and the emote cache.
+    const snapshotKey = "ember.settings.backup.v1";
+    function recoveryStore() {
+      try {
+        if (globalThis.location?.protocol === "moz-extension:") return globalThis.localStorage;
+      } catch (error) {
+        log.warn("Нет доступа к резервной копии", error.message);
+      }
+      return null;
+    }
+    function snapshot(data) {
+      try {
+        const store = recoveryStore();
+        if (store) store.setItem(snapshotKey, JSON.stringify(data));
+      } catch (error) {
+        log.warn("Не удалось сохранить копию настроек", error.message);
+      }
+    }
+    function recover() {
+      try {
+        const data = JSON.parse(recoveryStore()?.getItem(snapshotKey) || "null");
+        if (data && typeof data === "object" && !Array.isArray(data)) return data;
+      } catch (error) {
+        log.warn("Не удалось восстановить настройки", error.message);
+      }
+      return null;
+    }
+
     let savedLight;
     chrome.runtime.onMessage.addListener((msg, sender, respond) => {
       if (
@@ -33,8 +62,11 @@ export default function bgSettings(CPX) {
 
     function load() {
       if (!loaded) {
-        loaded = chrome.storage.local.get(STORAGE_KEY).then((r) => {
-          const saved = (r && r[STORAGE_KEY]) || {};
+        loaded = chrome.storage.local.get(STORAGE_KEY).then(async (r) => {
+          const primary = r?.[STORAGE_KEY];
+          const valid = primary && typeof primary === "object" && !Array.isArray(primary);
+          const backup = valid ? null : recover();
+          const saved = valid ? primary : backup || {};
           const next = CPX.settingsDefaults();
           for (const k in saved) {
             const v = CPX.settingsCoerce(k, saved[k], true);
@@ -65,8 +97,9 @@ export default function bgSettings(CPX) {
             next["ui.sideSortMig"] = 1;
           }
           values = next;
-          if (moveMode || cuMove || sortMove)
-            persist().catch((e) => log.warn("перенос настроек не записан:", e && e.message));
+          if (moveMode || cuMove || sortMove || backup)
+            await persist(values).catch((e) => log.warn("перенос настроек не записан:", e && e.message));
+          else snapshot(saved);
           CPX.i18n.setLang(values["general.lang"]);
           return values;
         });
@@ -78,14 +111,15 @@ export default function bgSettings(CPX) {
       return loaded;
     }
 
-    async function persist() {
+    async function persist(next) {
       const defs = CPX.settingsDefaults();
       const diff = {};
-      for (const k in values) if (JSON.stringify(values[k]) !== JSON.stringify(defs[k])) diff[k] = values[k];
+      for (const k in next) if (JSON.stringify(next[k]) !== JSON.stringify(defs[k])) diff[k] = next[k];
       await chrome.storage.local.set({ [STORAGE_KEY]: diff });
+      snapshot(diff);
     }
 
-    function tieNotice(applied) {
+    function tieNotice(applied, values) {
       const derived = {};
       if ("player.catchupNotice" in applied) {
         if (!applied["player.catchupNotice"]) derived["player.catchupNoticeOff"] = true;
@@ -104,8 +138,16 @@ export default function bgSettings(CPX) {
       }
     }
 
-    async function apply(changes, fromPage, reset) {
+    let writes = Promise.resolve();
+    function apply(changes, fromPage, reset) {
+      const job = writes.then(() => commit(changes, fromPage, reset));
+      writes = job.catch(() => {});
+      return job;
+    }
+
+    async function commit(changes, fromPage, reset) {
       await load();
+      const next = { ...values };
       const applied = {};
       for (const k in changes || {}) {
         const d = CPX.settingsDefs.get(k);
@@ -114,12 +156,13 @@ export default function bgSettings(CPX) {
         if (fromPage && (d.extOnly || !d.pageWritable)) continue;
         const v = CPX.settingsCoerce(k, changes[k]);
         if (v === undefined || JSON.stringify(v) === JSON.stringify(values[k])) continue;
-        values[k] = v;
+        next[k] = v;
         applied[k] = v;
       }
-      if (!reset) tieNotice(applied);
+      if (!reset) tieNotice(applied, next);
       if (Object.keys(applied).length) {
-        await persist();
+        await persist(next);
+        Object.assign(values, applied);
         if ("general.lang" in applied) CPX.i18n.setLang(applied["general.lang"]);
         CPX.router.broadcast("settings.changed", { changes: applied });
         ev.emit("changed", applied);

@@ -1,3 +1,4 @@
+import { localize } from "./i18n";
 import { Undo, Undo2, Redo, Redo2 } from "lucide";
 import { createMorph } from "morphicons/dom";
 import { errorMessage } from "./shared";
@@ -86,24 +87,24 @@ export function openImageEditor(
     }
   `;
   const dialog = owner.createElement("dialog");
-  dialog.setAttribute("aria-label", "Image editor");
+  dialog.setAttribute("aria-label", localize("Image editor", "Редактор изображений"));
   dialog.setAttribute("aria-modal", "true");
   const header = owner.createElement("header");
   const title = owner.createElement("strong");
-  title.textContent = "Image editor";
+  title.textContent = localize("Image editor", "Редактор изображений");
   const actions = owner.createElement("div");
   actions.className = "actions";
   const tools = owner.createElement("div");
   tools.className = "tools";
   tools.setAttribute("role", "group");
-  tools.setAttribute("aria-label", "Editing tools");
+  tools.setAttribute("aria-label", localize("Editing tools", "Инструменты"));
   const stage = owner.createElement("div");
   stage.className = "stage";
   const surface = owner.createElement("div");
   surface.className = "surface";
   surface.hidden = true;
   const canvas = owner.createElement("canvas");
-  canvas.setAttribute("aria-label", "Image canvas — drag to draw or select a crop");
+  canvas.setAttribute("aria-label", localize("Image canvas — drag to draw or select a crop", "Холст. Проведите мышью, чтобы рисовать или выделить область."));
   const context = canvas.getContext("2d");
   if (!context) return () => {};
   const selection = owner.createElement("div");
@@ -113,17 +114,17 @@ export function openImageEditor(
   cropActions.className = "crop-actions";
   cropActions.hidden = true;
   cropActions.setAttribute("role", "group");
-  cropActions.setAttribute("aria-label", "Crop selection actions");
+  cropActions.setAttribute("aria-label", localize("Crop selection actions", "Действия с выделенной областью"));
   surface.append(canvas, selection);
   stage.append(surface, cropActions);
   const footer = owner.createElement("footer");
   const status = owner.createElement("p");
   status.className = "status";
   status.setAttribute("role", "status");
-  status.textContent = "Loading image…";
+  status.textContent = localize("Loading image…", "Загрузка изображения…");
   const hint = owner.createElement("p");
   hint.textContent =
-    "Drag to select a crop · Ctrl/Cmd+Z to undo · Esc to close · Upload creates a new public link";
+    localize("Drag to select a crop · Ctrl/Cmd+Z to undo · Esc to close · Upload creates a new public link", "Выделите область мышью · Ctrl/Cmd+Z — отменить · Esc — закрыть · Загрузка создаст новую публичную ссылку");
   footer.append(status, hint);
   const controller = new AbortController();
   const { signal } = controller;
@@ -187,7 +188,7 @@ export function openImageEditor(
     copy.width = canvas.width;
     copy.height = canvas.height;
     const ctx = copy.getContext("2d");
-    if (!ctx) throw new Error("Could not create an image snapshot.");
+    if (!ctx) throw new Error(localize("Could not create an image snapshot.", "Не удалось сохранить состояние изображения."));
     ctx.drawImage(canvas, 0, 0);
     return copy;
   };
@@ -242,7 +243,7 @@ export function openImageEditor(
     cancelCrop.disabled = disabled;
     cropActions.hidden = disabled || !crop || crop.width < 1 || crop.height < 1;
     save.disabled = disabled;
-    save.textContent = uploading ? "Uploading…" : "Upload edited image";
+    save.textContent = uploading ? localize("Uploading…", "Загрузка…") : localize("Upload edited image", "Загрузить результат");
     cropButton.setAttribute("aria-pressed", String(tool === "crop"));
     drawButton.setAttribute("aria-pressed", String(tool === "draw"));
     color.disabled = thickness.disabled = disabled || tool !== "draw";
@@ -261,20 +262,20 @@ export function openImageEditor(
     context.drawImage(image, 0, 0);
     crop = undefined;
     update();
-    message(`${canvas.width} × ${canvas.height} · Edits are local until you upload.`);
+    message(`${canvas.width} × ${canvas.height} · ${localize("Edits are local until you upload.", "Изменения видны только вам до загрузки.")}`);
   };
   const changeTool = (next: typeof tool) => {
     tool = next;
     crop = undefined;
     hint.textContent =
       tool === "crop"
-        ? "Drag to select a crop · Apply or Cancel below the selection · Ctrl/Cmd+Z to undo"
-        : "Drag to draw · Choose a color and brush size · Ctrl/Cmd+Z to undo";
+        ? localize("Drag to select a crop · Apply or Cancel below the selection · Ctrl/Cmd+Z to undo", "Выделите область мышью и нажмите «Применить» или «Отмена» · Ctrl/Cmd+Z — отменить действие")
+        : localize("Drag to draw · Choose a color and brush size · Ctrl/Cmd+Z to undo", "Выберите цвет и размер кисти, затем рисуйте мышью · Ctrl/Cmd+Z — отменить действие");
     update();
   };
-  const cropButton = button("Crop", () => changeTool("crop"));
-  const drawButton = button("Draw", () => changeTool("draw"));
-  const applyCrop = button("Apply", () => {
+  const cropButton = button(localize("Crop", "Обрезка"), () => changeTool("crop"));
+  const drawButton = button(localize("Draw", "Рисование"), () => changeTool("draw"));
+  const applyCrop = button(localize("Apply", "Применить"), () => {
     if (!crop || !crop.width || !crop.height) return;
     const rect = crop;
     remember();
@@ -294,27 +295,27 @@ export function openImageEditor(
     );
     crop = undefined;
     update();
-    message(`${canvas.width} × ${canvas.height} · Crop applied.`);
+    message(`${canvas.width} × ${canvas.height} · ${localize("Crop applied.", "Изображение обрезано.")}`);
     cropButton.focus({ preventScroll: true });
   });
   applyCrop.className = "primary";
-  applyCrop.setAttribute("aria-label", "Apply crop");
-  const cancelCrop = button("Cancel", () => {
+  applyCrop.setAttribute("aria-label", localize("Apply crop", "Обрезать изображение"));
+  const cancelCrop = button(localize("Cancel", "Отмена"), () => {
     crop = undefined;
     update();
-    message("Crop selection cancelled. Your image is unchanged.");
+    message(localize("Crop selection cancelled. Your image is unchanged.", "Обрезка отменена. Изображение не изменилось."));
     cropButton.focus({ preventScroll: true });
   });
-  cancelCrop.setAttribute("aria-label", "Cancel crop");
+  cancelCrop.setAttribute("aria-label", localize("Cancel crop", "Отменить обрезку"));
   cropActions.append(applyCrop, cancelCrop);
   const colorLabel = owner.createElement("label");
-  colorLabel.textContent = "Color";
+  colorLabel.textContent = localize("Color", "Цвет");
   const color = owner.createElement("input");
   color.type = "color";
   color.value = "#ff4444";
   colorLabel.append(color);
   const sizeLabel = owner.createElement("label");
-  sizeLabel.textContent = "Brush";
+  sizeLabel.textContent = localize("Brush", "Кисть");
   const thickness = owner.createElement("input");
   thickness.type = "range";
   thickness.min = "1";
@@ -401,9 +402,9 @@ export function openImageEditor(
       element.addEventListener(event, () => morph.morphTo(icon, "snappy"), { signal });
     return element;
   };
-  const undoButton = historyButton("Undo", Undo2, Undo, () => moveHistory(undo, redo));
-  const redoButton = historyButton("Redo", Redo2, Redo, () => moveHistory(redo, undo));
-  const resetButton = button("Reset", () => {
+  const undoButton = historyButton(localize("Undo", "Отменить"), Undo2, Undo, () => moveHistory(undo, redo));
+  const redoButton = historyButton(localize("Redo", "Повторить"), Redo2, Redo, () => moveHistory(redo, undo));
+  const resetButton = button(localize("Reset", "Сбросить"), () => {
     if (!original) return;
     remember();
     restore(original);
@@ -413,27 +414,27 @@ export function openImageEditor(
     drawButton,
     colorLabel,
     sizeLabel,
-    button("Rotate ↻", () => transform(true)),
-    button("Flip ↔", () => transform(false)),
+    button(localize("Rotate ↻", "Повернуть ↻"), () => transform(true)),
+    button(localize("Flip ↔", "Отразить ↔"), () => transform(false)),
     undoButton,
     redoButton,
     resetButton,
   );
-  const save = button("Upload edited image", () => {
+  const save = button(localize("Upload edited image", "Загрузить результат"), () => {
     if (!loaded || uploading || gesture) return;
     if (crop) {
-      message("Apply the crop first, or Cancel below the selection to discard it.", true);
+      message(localize("Apply the crop first, or Cancel below the selection to discard it.", "Сначала примените или отмените обрезку."), true);
       return;
     }
     uploading = true;
     update();
-    message("Uploading… The edited image will be accessible via a new public link.");
+    message(localize("Uploading… The edited image will be accessible via a new public link.", "Загрузка… Новая версия будет доступна по новой публичной ссылке."));
     void (async () => {
       try {
         const blob = await new Promise<Blob>((resolve, reject) => {
           canvas.toBlob(
             (result) =>
-              result ? resolve(result) : reject(new Error("Could not export this image.")),
+              result ? resolve(result) : reject(new Error(localize("Could not export this image.", "Не удалось экспортировать изображение."))),
             "image/png",
           );
         });
@@ -446,7 +447,7 @@ export function openImageEditor(
       } catch (error) {
         if (!closed)
           message(
-            `Upload failed: ${errorMessage(error)} Your edits are still here; try again.`,
+            `${localize("Upload failed", "Ошибка загрузки")}: ${errorMessage(error)} ${localize("Your edits are still here. Try again.", "Правки сохранены. Попробуйте ещё раз.")}`,
             true,
           );
       } finally {
@@ -458,7 +459,7 @@ export function openImageEditor(
   save.className = "primary";
   const closeButton = button("×", close);
   closeButton.className = "close";
-  closeButton.setAttribute("aria-label", "Close image editor");
+  closeButton.setAttribute("aria-label", localize("Close image editor", "Закрыть редактор"));
   actions.append(save, closeButton);
   header.append(title, actions);
   dialog.append(header, tools, stage, footer);
@@ -539,12 +540,15 @@ export function openImageEditor(
     "keydown",
     (event) => {
       event.stopPropagation();
+      const key = event.key.toLowerCase();
+      // Respect Latin layouts such as QWERTZ and fall back to physical keys for other scripts.
+      const historyKey = key === "z" || key === "y" ? key : event.code === "KeyZ" ? "z" : event.code === "KeyY" ? "y" : "";
       if (event.key === "Escape") {
         event.preventDefault();
         close();
-      } else if ((event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase())) {
+      } else if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.isComposing && historyKey) {
         event.preventDefault();
-        if (event.shiftKey || event.key.toLowerCase() === "y") moveHistory(redo, undo);
+        if (event.shiftKey || historyKey === "y") moveHistory(redo, undo);
         else moveHistory(undo, redo);
       } else if (event.key === "Tab") {
         const controls = [
@@ -581,7 +585,7 @@ export function openImageEditor(
     () => {
       if (!image.naturalWidth || image.naturalWidth * image.naturalHeight > MAX_PIXELS) {
         message(
-          "This image is too large to edit (maximum 32 megapixels). The original link is unchanged.",
+          localize("This image is too large to edit (maximum 32 megapixels). The original link is unchanged.", "Изображение больше 32 мегапикселей. Исходная ссылка сохранена."),
           true,
         );
         return;
@@ -594,14 +598,14 @@ export function openImageEditor(
       surface.hidden = false;
       update();
       message(
-        `${canvas.width} × ${canvas.height} · Edits are local until you upload.${file.type === "image/gif" ? " Animated GIFs are saved as a still PNG." : ""}`,
+        `${canvas.width} × ${canvas.height} · ${localize("Edits are local until you upload.", "Изменения видны только вам до загрузки.")}${file.type === "image/gif" ? localize(" Animated GIFs are saved as a still PNG.", " Анимированный GIF сохранится как статичный PNG.") : ""}`,
       );
     },
     { signal, once: true },
   );
   image.addEventListener(
     "error",
-    () => message("Could not load this image. The original link is unchanged.", true),
+    () => message(localize("Could not load this image. The original link is unchanged.", "Не удалось открыть изображение. Исходная ссылка сохранена."), true),
     { signal, once: true },
   );
   owner.body.append(host);
