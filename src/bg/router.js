@@ -40,7 +40,7 @@ export default function bgRouter(CPX) {
       for (const k in (d && d.changes) || {}) if (siteSetting(k)) ch[k] = d.changes[k];
       return Object.keys(ch).length ? { changes: ch } : undefined;
     }
-    const viewerKey = (key) => /^chat\.(preview|twir)/.test(key);
+    const viewerKey = (key) => key === "general.lang" || /^chat\.(preview|twir)/.test(key);
     function sendViewer(port, values) {
       post(port, { t: "viewer", values: Object.fromEntries(Object.entries(values).filter(([k]) => viewerKey(k))) });
     }

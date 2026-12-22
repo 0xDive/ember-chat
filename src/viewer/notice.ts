@@ -1,3 +1,4 @@
+import { localize } from "./i18n";
 import { createCopyButton, type WriteText } from "./copy-button";
 import { observeSend, type Editor } from "./editor";
 import { mountNotice } from "./notice-placement";
@@ -101,7 +102,7 @@ export function createNotice(
   const close = document.createElement("button");
   close.type = "button";
   close.textContent = "×";
-  close.setAttribute("aria-label", "Close notification");
+  close.setAttribute("aria-label", localize("Close notification", "Закрыть уведомление"));
   close.addEventListener("click", dismiss);
   header.append(title, close);
   const status = document.createElement("p");
@@ -162,14 +163,14 @@ export function createNotice(
         preview.target = "_blank";
         preview.rel = "noopener noreferrer";
         const image = document.createElement("img");
-        image.alt = "Uploaded image preview";
+        image.alt = localize("Uploaded image preview", "Загруженное изображение");
         image.loading = "lazy";
         image.decoding = "async";
         image.referrerPolicy = "no-referrer";
         const file = editing?.files.get(url);
         if (editing && file) {
-          preview.title = "Edit image";
-          preview.setAttribute("aria-label", "Edit uploaded image");
+          preview.title = localize("Edit image", "Редактировать");
+          preview.setAttribute("aria-label", localize("Edit uploaded image", "Редактировать загруженное изображение"));
           preview.setAttribute("aria-haspopup", "dialog");
           preview.addEventListener("click", (event) => {
             if (
@@ -193,7 +194,7 @@ export function createNotice(
                 const nextUrls = [...urls];
                 nextUrls[index] = nextUrl;
                 if (!nextUrls.includes(url)) editing.files.delete(url);
-                notify("Edited image uploaded. Copy the link:", nextUrls, true);
+                notify(localize("Edited image uploaded. Copy the link:", "Изображение обновлено. Скопируйте ссылку"), nextUrls, true);
                 if (noticeId === latestNoticeId && nextUrl !== url)
                   replacement = { from: url, to: nextUrl };
                 return (
@@ -219,7 +220,7 @@ export function createNotice(
       const input = document.createElement("input");
       input.value = url;
       input.readOnly = true;
-      input.setAttribute("aria-label", "Image link — click to select and copy");
+      input.setAttribute("aria-label", localize("Image link — click to select and copy", "Нажмите, чтобы выделить и скопировать ссылку"));
       input.addEventListener("click", () => input.select());
       const copy = createCopyButton(
         url,

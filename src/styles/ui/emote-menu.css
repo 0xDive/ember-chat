@@ -202,6 +202,7 @@
   flex-direction: column;
 }
 .cpx-emm-side {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -261,6 +262,39 @@
 .cpx-emm-sideb:focus-visible {
   outline: 2px solid var(--cpx-lav);
   outline-offset: -2px;
+}
+.cpx-emm-side__provider,
+.cpx-emm-side__initial {
+  font:
+    800 10px/1 system-ui,
+    sans-serif;
+  letter-spacing: -0.4px;
+  pointer-events: none;
+}
+.cpx-emm-side__initial {
+  font-size: 12px;
+}
+.cpx-emm-sideb[data-provider="7tv"] {
+  color: #31b9af;
+}
+.cpx-emm-sideb[data-provider="bttv"] {
+  color: #ff626b;
+}
+.cpx-emm-sideb[data-provider="ffz"] {
+  color: #c39bff;
+}
+.cpx-emm-side__scope {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+  color: var(--cpx-ink);
+  background: var(--cpx-panel-f);
+  border-radius: 50%;
+  pointer-events: none;
 }
 .cpx-emm-side__av {
   --cpx-c: 2px;

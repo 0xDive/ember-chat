@@ -5,7 +5,7 @@ export default function mainEmoteMenuData(CPX) {
     const FAV_KEY = "input.menuFav";
     const RECENT_MAX = 32;
     const FAV_MAX = 300;
-    const PROVS = ["7tv", "bttv", "ffz"];
+    const PROVS = CPX.world === "kick" ? ["7tv"] : ["7tv", "bttv", "ffz"];
     const MAPKEY = { "7tv": "stv", bttv: "bttv", ffz: "ffz" };
     const SETTING = { "7tv": "emotes.stv", bttv: "emotes.bttv", ffz: "emotes.ffz" };
     const PNAME = { "7tv": "7TV", bttv: "BetterTTV", ffz: "FFZ", twitch: "Twitch" };
@@ -278,9 +278,9 @@ export default function mainEmoteMenuData(CPX) {
         let g;
         if (o && (o.id || o.login)) {
           g = group("o:" + (o.id || o.login), {
-            title: o.name || o.login,
+            title: o.name || o.login || o.id,
             avatar: o.avatar || "",
-            cur: !!o.id && o.id === ch,
+            cur: o.id ? String(o.id) === String(ch) : o.login === chLogin().toLowerCase(),
           });
           if (has(s, SUB_T)) g.sub = true;
           else if (s.emotes.some((e) => e.type === "FOLLOWER")) g.follow = true;
@@ -301,7 +301,6 @@ export default function mainEmoteMenuData(CPX) {
         g.items.push(...s.emotes.map((e) => fromTwitch(e, g.title)));
       }
       const names = new Set();
-      const seen = new Set();
       const list = [];
       for (const g of groups.values()) {
         if (!g.kind) g.kind = g.cur ? "current" : g.sub ? "sub" : g.follow ? "follow" : g.hype ? "hype" : "event";
@@ -313,6 +312,7 @@ export default function mainEmoteMenuData(CPX) {
       const sections = [];
       for (const g of list) {
         const items = [];
+        const seen = new Set();
         for (const it of g.items) {
           if (seen.has(it.tid)) continue;
           seen.add(it.tid);
@@ -381,13 +381,7 @@ export default function mainEmoteMenuData(CPX) {
 
     function stored(key, max) {
       let local = null;
-      let pending = null;
-      const save = CPX.debounce(() => {
-        const list = pending;
-        pending = null;
-        if (!list) return;
-        CPX.settings.set(key, list).catch((e) => log.warn(key + " не сохранилось:", e && e.message));
-      }, 600);
+      let pending = 0;
       CPX.settings.on(key, () => {
         if (!pending) local = null;
       });
@@ -395,8 +389,13 @@ export default function mainEmoteMenuData(CPX) {
         list: () => readList(local || CPX.settings.get(key), max),
         put(list) {
           local = list.slice(0, max).map((r) => ({ p: r.p, i: r.i, n: r.n }));
-          pending = local;
-          save();
+          pending++;
+          CPX.settings
+            .set(key, local)
+            .catch((e) => log.warn(key + " не сохранилось:", e && e.message))
+            .finally(() => {
+              if (!--pending) local = null;
+            });
         },
       };
     }
@@ -455,7 +454,15 @@ export default function mainEmoteMenuData(CPX) {
       const psets = personalSets();
       const pers = new Map();
       for (const s of psets) for (const [n, r] of s.m) if (!pers.has(n)) pers.set(n, r);
-      const hidden = (n) => tw.has(n) || !!CPX.fx.bttv(n);
+      // Keep every provider's catalog, even when chat resolves the same code elsewhere.
+      function thirdParty(r, scope) {
+        const it = fromRec(r, scope);
+        const winner = pers.get(r.n) || c?.merged.get(r.n) || G?.merged.get(r.n);
+        if (tw.has(r.n)) it.conflict = "Twitch";
+        else if (CPX.fx.bttv(r.n)) it.conflict = "BetterTTV";
+        else if (winner && (winner.p !== r.p || winner.i !== r.i)) it.conflict = PNAME[winner.p];
+        return it;
+      }
       const sections = [];
       const nav = [];
 
@@ -468,7 +475,7 @@ export default function mainEmoteMenuData(CPX) {
         );
       ps.forEach((s, i) => {
         const items = [];
-        for (const [n, r] of s.m) if (pers.get(n) === r && !hidden(n)) items.push(fromRec(r, "personal"));
+        for (const r of s.m.values()) items.push(thirdParty(r, "personal"));
         if (!items.length) return;
         const title = s.n ? CPX.t("emm.s.personal", { name: s.n }) : CPX.t("emm.g.personal");
         const sid = "ps:" + (s.id || i);
@@ -478,7 +485,11 @@ export default function mainEmoteMenuData(CPX) {
         nav.push({ id: sid, tip: title, icon: "logo7tv", item: sorted.find((x) => !x.zw) || sorted[0] });
       });
 
-      nav.push({ id: "channel", tip: CPX.t("emm.g.channel"), icon: "emmChannel" });
+      function addProvider(s, kind) {
+        const title = s.title || CPX.t("emm.g." + kind);
+        sections.push({ ...s, title, kind, nav: s.id });
+        nav.push({ id: s.id, tip: title, provider: s.provider, icon: kind === "global" ? "emmGlobe" : "emmChannel" });
+      }
       const chSecs = [];
       if (!anyOn) chSecs.push({ id: "ch:off", state: "note", text: CPX.t("emm.empty.off") });
       else if (!id) chSecs.push({ id: "ch:none", state: "note", text: CPX.t("emm.empty.nochat") });
@@ -487,29 +498,50 @@ export default function mainEmoteMenuData(CPX) {
         const login = chLogin();
         for (const p of PROVS) {
           if (!provOn(p)) continue;
-          const items = [];
-          for (const [n, r] of c[MAPKEY[p]]) {
-            if (c.merged.get(n) !== r || hidden(n) || pers.has(n)) continue;
-            items.push(fromRec(r, "channel"));
-          }
+          const items = Array.from(c[MAPKEY[p]].values(), (r) => thirdParty(r, "channel"));
           if (items.length) {
             const title = login
               ? CPX.t("emm.s.channel", { p: PNAME[p], ch: login })
               : CPX.t("emm.s.channelAnon", { p: PNAME[p] });
-            chSecs.push({ id: "ch:" + p, title, items: sortItems(items) });
+            chSecs.push({ id: "ch:" + p, provider: p, title, items: sortItems(items) });
           }
         }
         if (!chSecs.length) chSecs.push({ id: "ch:empty", state: "note", text: CPX.t("emm.empty.channel") });
       }
-      for (const s of chSecs)
-        sections.push(Object.assign(s, { kind: "channel", nav: "channel", title: s.title || CPX.t("emm.g.channel") }));
+      for (const s of chSecs) addProvider(s, "channel");
+
+      if (anyOn) {
+        const gl = [];
+        if (!gLoaded) gl.push({ id: "gl:loading", state: "loading", text: CPX.t("emm.loading.global") });
+        else {
+          for (const p of PROVS) {
+            if (!provOn(p)) continue;
+            const items = Array.from(G[MAPKEY[p]].values(), (r) => thirdParty(r, "global"));
+            if (items.length)
+              gl.push({
+                id: "gl:" + p,
+                provider: p,
+                title: CPX.t("emm.s.global", { p: PNAME[p] }),
+                items: sortItems(items),
+              });
+          }
+        }
+        for (const s of gl) addProvider(s, "global");
+      }
 
       const twSt = TW.state();
       if (twd.sections.length) {
         for (const s of twd.sections) {
           const n = s.nav;
-          sections.push(Object.assign({}, s, { nav: n.id }));
-          nav.push(n);
+          if (s.kind === "current") {
+            const index = sections.findIndex((x) => x.kind === "global");
+            const at = index < 0 ? sections.length : index;
+            sections.splice(at, 0, { ...s, nav: n.id });
+            nav.splice(at, 0, n);
+          } else {
+            sections.push({ ...s, nav: n.id });
+            nav.push(n);
+          }
         }
       } else if (m && m.id && (twSt.status === "loading" || twSt.status === "none" || twSt.status === "error")) {
         const err = twSt.status === "error";
@@ -524,35 +556,16 @@ export default function mainEmoteMenuData(CPX) {
         nav.push({ id: "tw:state", tip: CPX.t("emm.g.twitch"), icon: "emmTwitch" });
       }
 
-      if (anyOn) {
-        const gl = [];
-        if (!gLoaded) gl.push({ id: "gl:loading", state: "loading", text: CPX.t("emm.loading.global") });
-        else {
-          for (const p of PROVS) {
-            if (!provOn(p)) continue;
-            const items = [];
-            for (const [n, r] of G[MAPKEY[p]]) {
-              if (G.merged.get(n) !== r || hidden(n) || pers.has(n) || (c && c.merged.has(n))) continue;
-              items.push(fromRec(r, "global"));
-            }
-            if (items.length)
-              gl.push({ id: "gl:" + p, title: CPX.t("emm.s.global", { p: PNAME[p] }), items: sortItems(items) });
-          }
-        }
-        if (gl.length) {
-          nav.push({ id: "global", tip: CPX.t("emm.g.global"), icon: "emmGlobe" });
-          for (const s of gl)
-            sections.push(Object.assign(s, { kind: "global", nav: "global", title: s.title || CPX.t("emm.g.global") }));
-        }
-      }
-
       const all = [];
       const byKey = new Map();
+      const aliases = new Map();
       for (const s of sections) {
         if (!s.items) continue;
         for (const it of s.items) {
-          if (byKey.has(it.k)) continue;
-          byKey.set(it.k, it);
+          const alias = it.k + "\n" + it.n;
+          if (aliases.has(alias)) continue;
+          aliases.set(alias, it);
+          if (!byKey.has(it.k)) byKey.set(it.k, it);
           all.push(it);
         }
       }
@@ -560,7 +573,7 @@ export default function mainEmoteMenuData(CPX) {
       const pick = (list) => {
         const out = [];
         for (const r of list) {
-          const it = byKey.get(r.k);
+          const it = aliases.get(r.k + "\n" + r.n) || byKey.get(r.k);
           if (it) out.push(it);
         }
         return out;
@@ -680,7 +693,7 @@ export default function mainEmoteMenuData(CPX) {
 
     function fxPool() {
       const mdl = model({});
-      const pick = (scope) => mdl.all.filter((it) => it.s === scope && !it.zw && !(it.rec && it.rec.m));
+      const pick = (scope) => mdl.all.filter((it) => it.s === scope && !it.zw && !it.conflict && !(it.rec && it.rec.m));
 
       const plain = (a) => {
         const b = a.filter((it) => it.w > 0 && it.h > 0 && it.w / it.h >= 0.6 && it.w / it.h <= 1.8);
@@ -696,10 +709,9 @@ export default function mainEmoteMenuData(CPX) {
       const rnd = (a) => {
         if (!a.length) return null;
         if (a.length === 1) return a[0];
-        let x;
-        do x = a[Math.floor(Math.random() * a.length)];
-        while (prev && x.k === prev.k);
-        return x;
+        const alternatives = prev ? a.filter((it) => it.k !== prev.k) : a;
+        const pool = alternatives.length ? alternatives : a;
+        return pool[Math.floor(Math.random() * pool.length)];
       };
       const third = rnd(p.third);
       return { third, any: third || rnd(p.twitch) };

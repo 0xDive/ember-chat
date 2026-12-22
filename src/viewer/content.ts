@@ -1,3 +1,4 @@
+import { localize, setViewerLanguage } from "./i18n";
 import { getPastedImages, serializeImage } from "./clipboard";
 import { captureInsertionPoint, findEditor, replaceText } from "./editor";
 import { createNotice } from "./notice";
@@ -13,9 +14,9 @@ export default function installViewer() {
   const resolve = createPreviewPageResolver(loadPreviewPage);
   const resolvePage = (url: string) => (current.metadata ? resolve(url) : Promise.resolve(null));
   async function upload(image: ImagePayload) {
-    if (!uploads) throw new Error("Twir uploads disabled");
+    if (!uploads) throw new Error(localize("Twir uploads disabled", "Загрузка в Twir выключена"));
     const result = await chrome.runtime.sendMessage({ type: "upload-image", image });
-    if (!result?.ok) throw new Error(result?.error || "Twir unavailable");
+    if (!result?.ok) throw new Error(result?.error || localize("Twir unavailable", "Twir недоступен"));
     return result.url;
   }
   let busy = false;
@@ -28,6 +29,7 @@ export default function installViewer() {
       false, // Read saved exclusions before making any chat preview requests.
     );
     function sync(values: Record<string, unknown> = {}) {
+      setViewerLanguage(values["general.lang"]);
       uploads = values["chat.twir"] === true;
       const next = normalizeSettings({
         chatPreviews: values["chat.previews"] === true,
@@ -68,18 +70,18 @@ export default function installViewer() {
         busy = true;
         void (async () => {
           const urls: string[] = [];
-          let stage = "Validating images";
+          let stage = localize("Validating images", "Проверка изображений");
           try {
             for (const file of files) validateImage(file.type, file.size);
             for (const [index, file] of files.entries()) {
               notify(
-                `Uploading ${index + 1}/${files.length}… The image will be accessible via a public link.`,
+                `${localize("Uploading", "Загрузка")} ${index + 1}/${files.length}… ${localize("The image will be accessible via a public link.", "Изображение станет доступно по публичной ссылке.")}`,
                 [],
                 true,
               );
-              stage = `Reading image ${index + 1}/${files.length}`;
+              stage = `${localize("Reading image", "Чтение изображения")} ${index + 1}/${files.length}`;
               const image = await serializeImage(file);
-              stage = `Uploading image ${index + 1}/${files.length}`;
+              stage = `${localize("Uploading image", "Загрузка изображения")} ${index + 1}/${files.length}`;
               const url = await upload(image);
               originals.set(url, file);
               urls.push(url);
@@ -87,14 +89,14 @@ export default function installViewer() {
             const inserted =
               urls.length > 0 && Boolean(insertion) && current.autoInsert && Boolean(insertion?.insert(urls.join(" ")));
             notify(
-              inserted ? "Uploaded and inserted into chat. Copy the link:" : "Uploaded. Copy the link:",
+              inserted ? localize("Uploaded and inserted into chat. Copy the link:", "Ссылка добавлена в черновик. Её можно скопировать") : localize("Uploaded. Copy the link:", "Готово. Скопируйте ссылку"),
               urls,
               true,
               inserted ? { dismissOnSend: editor } : undefined,
             );
           } catch (error) {
             console.error(`[Ember] ${stage}`, error);
-            notify(`${stage}: ${errorMessage(error)}${urls.length ? "\nImages already uploaded:" : ""}`, urls, true);
+            notify(`${stage}: ${errorMessage(error)}${urls.length ? localize("\nImages already uploaded:", "\nУже загружены") : ""}`, urls, true);
           } finally {
             insertion?.dispose();
             busy = false;

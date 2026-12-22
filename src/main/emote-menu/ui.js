@@ -18,7 +18,8 @@ export default function mainEmoteMenuUi(CPX) {
       "emm.button": "Смайлики Ember",
       "emm.nativeTip": "Смайлики Ember · Shift+щелчок — окно Twitch",
       "emm.bttvTip": "Смайлики Ember · Shift+щелчок — окно BetterTTV",
-      "emm.search": "Поиск смайликов",
+      "emm.search": "Поиск во всех наборах",
+      "emm.conflict": "В чате появится {p}",
       "emm.searchEmoji": "Поиск эмодзи",
       "emm.searchFx": "Поиск эффектов",
       "emm.tab.emotes": "Смайлики",
@@ -63,7 +64,8 @@ export default function mainEmoteMenuUi(CPX) {
       "emm.button": "Ember emotes",
       "emm.nativeTip": "Ember emotes · Shift+click for the Twitch one",
       "emm.bttvTip": "Ember emotes · Shift+click for the BetterTTV one",
-      "emm.search": "Search emotes",
+      "emm.search": "Search all sets",
+      "emm.conflict": "Chat will show {p}",
       "emm.searchEmoji": "Search emoji",
       "emm.searchFx": "Search effects",
       "emm.tab.emotes": "Emotes",
@@ -141,7 +143,8 @@ export default function mainEmoteMenuUi(CPX) {
       fxView: null,
       back: "emotes",
       scrollTop: { emotes: 0, emoji: 0 },
-      jump: null,
+      pack: "",
+      packScroll: new Map(),
       fxSig: "",
       flash: null,
       focusInput: false,
@@ -493,15 +496,9 @@ export default function mainEmoteMenuUi(CPX) {
   }
 
   function sigOf(m) {
-    const part = (x) =>
-      x.items
-        ? x.items.length +
-          "/" +
-          (x.items[0] ? x.items[0].k : "") +
-          "/" +
-          (x.items.length ? x.items[x.items.length - 1].k : "")
-        : x.state;
+    const part = (x) => (x.items ? x.title + ":" + x.items.map((it) => it.k + "=" + it.n).join("|") : x.state);
     return (
+      m.nav.map((n) => n.avatar || "").join(",") +
       m.sections.map((x) => x.id + "=" + part(x)).join(",") +
       "#" +
       (m.results ? m.results.length + "/" + (m.results[0] ? m.results[0].k : "") : -1)
@@ -519,6 +516,13 @@ export default function mainEmoteMenuUi(CPX) {
     if (!force && sig === S.sig) return;
     S.sig = sig;
     S.mdl = m;
+    if (!m.sections.some((s) => s.id === S.pack)) {
+      S.pack =
+        (m.sections.find((s) => s.kind === "channel" && s.items) || m.sections.find((s) => s.items) || m.sections[0])
+          ?.id || "";
+      S.hover = null;
+      S.grid.reset();
+    }
     if (S.view === "emotes") {
       renderSide();
       S.grid.sections = gridSections(m);
@@ -548,15 +552,17 @@ export default function mainEmoteMenuUi(CPX) {
           empty: t("emm.empty.search", { q: m.q }),
         },
       ];
-    return m.sections.map((s) => ({
-      id: s.id,
-      nav: s.nav,
-      title: s.title,
-      count: !!s.items,
-      items: s.items,
-      state: s.state,
-      text: s.text,
-    }));
+    return m.sections
+      .filter((s) => s.id === S.pack)
+      .map((s) => ({
+        id: s.id,
+        nav: s.nav,
+        title: s.title,
+        count: !!s.items,
+        items: s.items,
+        state: s.state,
+        text: s.text,
+      }));
   }
 
   function tileOf(it) {
@@ -603,13 +609,26 @@ export default function mainEmoteMenuUi(CPX) {
       updateFoot();
       return;
     }
+    showPack(S.pack, q);
+  }
+
+  function showPack(pack, q) {
+    if (!S.q.emotes) S.packScroll.set(S.pack, S.grid.scroll.scrollTop);
+    S.pack = pack;
     S.q.emotes = q;
+    S.hover = null;
     S.grid.reset();
-    S.mdl = emoteModel();
-    S.sig = sigOf(S.mdl);
+    if (q || S.mdl.q) {
+      S.mdl = emoteModel();
+      S.sig = sigOf(S.mdl);
+    }
     S.grid.set(gridSections(S.mdl));
+    if (!q) {
+      S.grid.scroll.scrollTop = S.packScroll.get(S.pack) || 0;
+      S.grid.paint();
+    }
     selectBest();
-    setNav(S.grid.nav);
+    setNav(S.pack);
     updateFoot();
   }
 
@@ -626,7 +645,7 @@ export default function mainEmoteMenuUi(CPX) {
       "aria-label": it.n,
       "data-i": String(i),
     });
-    if (it.zw) b.dataset.cpxTip = t("emm.zw");
+    describeEmote(b, it);
 
     b.appendChild(el("span", { class: "cpx-emm-star", "data-act": "fav", "aria-hidden": "true" }));
 
@@ -886,7 +905,15 @@ export default function mainEmoteMenuUi(CPX) {
     return EM.img(it, Object.assign(EM.stillUrls(it) ? { still: true } : {}, { detached: true, prio: 2 }));
   }
 
+  function describeEmote(b, it) {
+    b.setAttribute("aria-label", it.n + " · " + itemLabel(it));
+    if (it.conflict) b.dataset.cpxTip = t("emm.conflict", { p: it.conflict });
+    else if (it.zw) b.dataset.cpxTip = t("emm.zw");
+    else delete b.dataset.cpxTip;
+  }
+
   function updateEmoteCell(b, it) {
+    describeEmote(b, it);
     const fav = EM.isFav(it);
     b.classList.toggle("cpx-emm-cell--fav", fav);
   }
@@ -1017,11 +1044,22 @@ export default function mainEmoteMenuUi(CPX) {
       if (!S.mdl) return;
       let last = "";
       for (const n of S.mdl.nav) {
-        const grp = n.id.startsWith("tw:") ? "tw" : n.id.startsWith("ps:") ? "ps" : n.id;
-        if (last && grp !== last && (grp === "tw" || grp === "global" || grp === "channel" || grp === "ps"))
+        const grp = n.id.split(":")[0];
+        if (last && grp !== last && grp !== "recent")
           S.side.appendChild(el("span", { class: "cpx-emm-side__sep", "aria-hidden": "true" }));
         last = grp;
         add(n.id, n.tip, (b) => {
+          if (n.provider) {
+            b.dataset.provider = n.provider;
+            const mark =
+              n.provider === "7tv"
+                ? CPX.ui.icon("logo7tv", 19)
+                : el("span", { class: "cpx-emm-side__provider", text: n.provider.toUpperCase() });
+            b.appendChild(mark);
+            if (grp === "gl")
+              b.appendChild(el("span", { class: "cpx-emm-side__scope" }, [CPX.ui.icon("emmGlobe", 11)]));
+            return;
+          }
           const src = n.avatar && CPX.safe.imgUrl(n.avatar);
           const em =
             !src && n.item
@@ -1031,6 +1069,13 @@ export default function mainEmoteMenuUi(CPX) {
                   onDead: (im) => im.replaceWith(CPX.ui.icon(n.icon || "smile", 16)),
                 })
               : null;
+          const fallback = () =>
+            n.id.startsWith("tw:o:")
+              ? el("span", {
+                  class: "cpx-emm-side__initial",
+                  text: Array.from(n.tip).slice(0, 2).join("").toUpperCase(),
+                })
+              : CPX.ui.icon(n.icon || "emmTwitch", 16);
           if (em) b.appendChild(em);
           else if (src) {
             const im = el("img", {
@@ -1041,9 +1086,9 @@ export default function mainEmoteMenuUi(CPX) {
               loading: "lazy",
             });
             im.src = src;
-            im.addEventListener("error", () => im.replaceWith(CPX.ui.icon(n.icon || "emmTwitch", 16)), { once: true });
+            im.addEventListener("error", () => im.replaceWith(fallback()), { once: true });
             b.appendChild(im);
-          } else b.appendChild(CPX.ui.icon(n.icon || "smile", 16));
+          } else b.appendChild(fallback());
         });
       }
     } else {
@@ -1054,7 +1099,7 @@ export default function mainEmoteMenuUi(CPX) {
     }
     S.nav = "";
     const g = curGrid();
-    setNav(g ? g.nav : "");
+    setNav(v === "emotes" ? S.pack : g ? g.nav : "");
   }
 
   function setNav(nav) {
@@ -1084,6 +1129,11 @@ export default function mainEmoteMenuUi(CPX) {
     if (!g) return;
 
     const q = S.view === "emotes" ? S.q.emotes : S.q.emoji;
+    if (S.view === "emotes") {
+      S.search.value = "";
+      showPack(nav, "");
+      return;
+    }
     if (q) {
       S.search.value = "";
       setQuery("");
@@ -1167,6 +1217,7 @@ export default function mainEmoteMenuUi(CPX) {
     if (im) pic.appendChild(im);
 
     const sub = it.zw ? [t("emm.zwShort"), itemLabel(it)] : [itemLabel(it)];
+    if (it.conflict) sub.unshift(t("emm.conflict", { p: it.conflict }));
     if (it.own && it.p !== "twitch") sub.push(t("tip.by", { name: it.own }));
     const name = el("div", { class: "cpx-emm-foot__name" }, [el("span", { text: it.n })]);
     if (EM.isFav(it)) name.appendChild(el("span", { class: "cpx-emm-foot__fav", "aria-label": t("emm.g.fav") }));
@@ -1327,13 +1378,8 @@ export default function mainEmoteMenuUi(CPX) {
           g.sections = gridSections(S.mdl);
           g.relayout();
         }
-        const j = v === "emotes" ? S.jump : null;
-        S.jump = null;
-        if (j) g.jump(j, false);
-        else {
-          g.scroll.scrollTop = S.scrollTop[v] || 0;
-          g.paint();
-        }
+        g.scroll.scrollTop = S.scrollTop[v] || 0;
+        g.paint();
         selectBest();
         renderSide();
         updateFoot();
@@ -1443,6 +1489,19 @@ export default function mainEmoteMenuUi(CPX) {
 
   function onKey(e) {
     if (!S || e.isComposing) return;
+    if (S.side.contains(e.target)) {
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        const tabs = Array.from(S.side.querySelectorAll("[data-nav]"));
+        const index = tabs.indexOf(e.target);
+        if (index < 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const next = tabs[(index + tabs.length + (e.key === "ArrowUp" ? -1 : 1)) % tabs.length];
+        next.focus();
+        next.click();
+      }
+      return;
+    }
     let done = false;
     if (S.view === "emotes" || S.view === "emoji") done = keyGrid(e, curGrid());
     else if (S.view === "effects" || S.view === "item") done = S.fxView && S.fxView.key ? S.fxView.key(e) : false;

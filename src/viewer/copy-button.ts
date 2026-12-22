@@ -1,3 +1,4 @@
+import { localize } from "./i18n";
 import { Copy, Check } from "lucide";
 import { createMorph } from "morphicons/dom";
 import { errorMessage } from "./shared";
@@ -18,7 +19,7 @@ export function createCopyButton(
     button.title = label;
     button.setAttribute("aria-label", label);
   };
-  setLabel("Copy link");
+  setLabel(localize("Copy link", "Скопировать ссылку"));
 
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   for (const [name, value] of Object.entries({
@@ -52,20 +53,20 @@ export function createCopyButton(
       await writeText(url);
       if (destroyed) return;
       button.dataset.state = "copied";
-      setLabel("Copied");
+      setLabel(localize("Copied", "Скопировано"));
       morph.morphTo(Check, "snappy");
       resetTimer = window.setTimeout(() => {
         button.dataset.state = "idle";
-        setLabel("Copy link");
+        setLabel(localize("Copy link", "Скопировать ссылку"));
         morph.morphTo(Copy, "snappy");
       }, 2_000);
       onCopied();
     } catch (error) {
       if (destroyed) return;
       button.dataset.state = "idle";
-      setLabel("Copy link");
+      setLabel(localize("Copy link", "Скопировать ссылку"));
       morph.set(Copy);
-      onError(`Could not copy the link: ${errorMessage(error)}`);
+      onError(`${localize("Could not copy the link", "Не удалось скопировать ссылку")}: ${errorMessage(error)}`);
     } finally {
       if (!destroyed) button.disabled = false;
     }

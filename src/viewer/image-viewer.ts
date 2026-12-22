@@ -1,3 +1,4 @@
+import { localize } from "./i18n";
 import { getChatPreviewUrl } from "./shared";
 
 const activeViewers = new WeakMap<Document, () => void>();
@@ -26,7 +27,7 @@ export function clampImageOffset(offset: number, imageSize: number, viewportSize
 export function openImageViewer(
   source: string,
   opener?: HTMLElement,
-  alt = "Image preview",
+  alt = localize("Image preview", "Просмотр изображения"),
 ): () => void {
   const url = getChatPreviewUrl(source);
   if (!url) return () => {};
@@ -82,16 +83,16 @@ export function openImageViewer(
     }
   `;
   const dialog = owner.createElement("dialog");
-  dialog.setAttribute("aria-label", "Image preview");
+  dialog.setAttribute("aria-label", localize("Image preview", "Просмотр изображения"));
   dialog.setAttribute("aria-modal", "true");
   dialog.setAttribute("aria-describedby", "viewer-hint");
   const header = owner.createElement("header");
   const title = owner.createElement("strong");
-  title.textContent = "Image preview";
+  title.textContent = localize("Image preview", "Просмотр изображения");
   const controls = owner.createElement("div");
   controls.className = "controls";
   controls.setAttribute("role", "group");
-  controls.setAttribute("aria-label", "Image zoom controls");
+  controls.setAttribute("aria-label", localize("Image zoom controls", "Масштаб изображения"));
   const makeButton = (label: string, text: string, action: () => void) => {
     const button = owner.createElement("button");
     button.type = "button";
@@ -121,7 +122,7 @@ export function openImageViewer(
     }
     if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
   };
-  const closeButton = makeButton("Close image preview", "×", close);
+  const closeButton = makeButton(localize("Close image preview", "Закрыть просмотр"), "×", close);
   closeButton.className = "close";
   header.append(title, closeButton);
   const stage = owner.createElement("div");
@@ -135,7 +136,7 @@ export function openImageViewer(
   const status = owner.createElement("p");
   status.className = "status";
   status.setAttribute("role", "status");
-  status.textContent = "Loading image…";
+  status.textContent = localize("Loading image…", "Загрузка изображения…");
   stage.append(image, status);
   let loaded = false;
   let fit = 1;
@@ -143,7 +144,7 @@ export function openImageViewer(
   let x = 0;
   let y = 0;
   const output = owner.createElement("output");
-  output.setAttribute("aria-label", "Zoom level");
+  output.setAttribute("aria-label", localize("Zoom level", "Масштаб"));
   output.textContent = "—";
   const render = () => {
     x = clampImageOffset(x, image.naturalWidth * scale, stage.clientWidth);
@@ -174,11 +175,11 @@ export function openImageViewer(
     x = y = 0;
     zoomTo(fit);
   };
-  const zoomOut = makeButton("Zoom out", "−", () => zoomTo(scale / 1.25));
-  const zoomIn = makeButton("Zoom in", "+", () => zoomTo(scale * 1.25));
+  const zoomOut = makeButton(localize("Zoom out", "Уменьшить"), "−", () => zoomTo(scale / 1.25));
+  const zoomIn = makeButton(localize("Zoom in", "Увеличить"), "+", () => zoomTo(scale * 1.25));
   zoomOut.className = zoomIn.className = "zoom";
-  const fitButton = makeButton("Fit to screen", "Fit", reset);
-  const actualButton = makeButton("Actual size", "1:1", () => zoomTo(1));
+  const fitButton = makeButton(localize("Fit to screen", "Вписать в экран"), localize("Fit", "Вписать"), reset);
+  const actualButton = makeButton(localize("Actual size", "Исходный размер"), "1:1", () => zoomTo(1));
   const divider = owner.createElement("span");
   divider.className = "divider";
   divider.setAttribute("aria-hidden", "true");
@@ -187,7 +188,7 @@ export function openImageViewer(
   const hint = owner.createElement("p");
   hint.id = "viewer-hint";
   hint.className = "hint";
-  hint.textContent = "Scroll or pinch to zoom · Drag to pan · Esc to close";
+  hint.textContent = localize("Scroll or pinch to zoom · Drag to pan · Esc to close", "Колесо или щипок — масштаб · Перетаскивание — перемещение · Esc — закрыть");
   footer.append(controls, hint);
   dialog.append(header, stage, footer);
   root.append(style, dialog);
@@ -226,7 +227,7 @@ export function openImageViewer(
       loaded = false;
       image.hidden = true;
       status.hidden = false;
-      status.textContent = "Could not load this image.";
+      status.textContent = localize("Could not load this image.", "Не удалось загрузить изображение.");
       render();
     },
     { signal },
@@ -345,6 +346,9 @@ export function openImageViewer(
     "keydown",
     (event) => {
       event.stopPropagation();
+      const key = event.key.toLowerCase();
+      // Respect Latin layouts such as QWERTZ and fall back to physical keys for other scripts.
+      const historyKey = key === "z" || key === "y" ? key : event.code === "KeyZ" ? "z" : event.code === "KeyY" ? "y" : "";
       if (event.key === "Escape") {
         event.preventDefault();
         close();
@@ -419,7 +423,7 @@ export function bindImageViewer(
   image: HTMLImageElement,
   getClickAction?: () => "viewer" | "site",
 ) {
-  preview.title = "Image preview";
+  preview.title = localize("Image preview", "Просмотр изображения");
   if (!getClickAction) preview.setAttribute("aria-haspopup", "dialog");
   preview.addEventListener("click", (event) => {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)

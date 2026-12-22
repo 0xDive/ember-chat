@@ -30,7 +30,8 @@ export default function mainEmoteDataTwitch(CPX) {
     const S = { uid: "", gql: null, at: 0, status: "none", promise: null, err: "", ch: "" };
     let provCache = { src: null, out: [] };
     let ctlCache = { src: null, out: [] };
-    let mergedCache = { key: "", out: [] };
+    let mergedCache = {};
+    const empty = [];
 
     function me() {
       const st = CPX.chat.state;
@@ -101,7 +102,7 @@ export default function mainEmoteDataTwitch(CPX) {
       const p =
         CPX.input && CPX.input.provider ? CPX.safely("tw-sets:provider", () => CPX.input.provider("emote")) : null;
       const raw = p && p.props && p.props.emotes;
-      if (!Array.isArray(raw)) return [];
+      if (!Array.isArray(raw)) return empty;
       if (provCache.src !== raw) provCache = { src: raw, out: normalize(raw) };
       return provCache.out;
     }
@@ -110,28 +111,39 @@ export default function mainEmoteDataTwitch(CPX) {
       const c = CPX.chat.controller ? CPX.safely("tw-sets:ctl", () => CPX.chat.controller()) : null;
       const d = c && c.props ? CPX.safely("tw-sets:ctl", () => c.props.emoteSetsData) : null;
       const raw = d && !d.loading ? d.emoteSets : null;
-      if (!Array.isArray(raw)) return [];
+      if (!Array.isArray(raw)) return empty;
       if (ctlCache.src !== raw) ctlCache = { src: raw, out: normalize(raw) };
       return ctlCache.out;
     }
 
     function sets() {
       const uid = me();
-      if (!uid) return [];
-      const mine = S.uid === uid && S.gql ? S.gql : [];
+      const mine = uid && S.uid === uid && S.gql ? S.gql : empty;
       const ctl = controllerSets();
       const prov = providerSets();
-      const tag = (a) => a.length + ":" + (a[0] ? a[0].id : "");
-      const key = uid + "|" + S.at + "|" + tag(ctl) + "|" + tag(prov);
-      if (mergedCache.key === key) return mergedCache.out;
-      let out = mine;
-      for (const more of [ctl, prov]) {
-        if (!more.length) continue;
-        const have = new Set(out.map((s) => s.id));
-        const extra = more.filter((s) => !have.has(s.id));
-        if (extra.length) out = out.concat(extra);
+      if (mergedCache.uid === uid && mergedCache.mine === mine && mergedCache.ctl === ctl && mergedCache.prov === prov)
+        return mergedCache.out;
+
+      // Native picker and chat can each contain only part of the same set.
+      const setsById = new Map();
+      for (const source of [mine, ctl, prov]) {
+        for (const set of source) {
+          let group = setsById.get(set.id);
+          if (!group) {
+            group = { id: set.id, owner: set.owner, items: new Map() };
+            setsById.set(set.id, group);
+          }
+          if (!group.owner || (!group.owner.avatar && set.owner?.avatar)) group.owner = set.owner;
+          for (const e of set.emotes) {
+            if (!uid && !["GLOBALS", "SMILIES"].includes(e.type)) continue;
+            if (!group.items.has(e.id)) group.items.set(e.id, e);
+          }
+        }
       }
-      mergedCache = { key, out };
+      const out = [];
+      for (const { id, owner, items } of setsById.values())
+        if (items.size) out.push({ id, owner, emotes: [...items.values()] });
+      mergedCache = { uid, mine, ctl, prov, out };
       return out;
     }
 

@@ -79,9 +79,14 @@ try {
   assert.equal(await page.locator("#s-chat-previewUsers").isDisabled(), true);
   await page.locator('label[for="s-chat-previews"]').click();
   await page.locator("#s-chat-previewUsers").fill("ignored");
-  await page.locator("#s-chat-previewUsers").blur();
+  // The text field must be saved even if the user updates without blurring it.
   await page.waitForFunction(() =>
     chrome.storage.local.get("settings").then(({ settings }) => settings?.["chat.previewUsers"] === "ignored"),
+  );
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector("#s-chat-previewUsers")?.value === "ignored");
+  await page.evaluate(() =>
+    chrome.runtime.sendMessage({ cpxCall: 1, m: "settings.set", p: { changes: { "general.lang": "ru" } } }),
   );
   await page.goto(base + manifest.options_ui.page + "#ui");
   await page.locator('label[for="s-ui-sideNoLuna"]').click();
@@ -151,7 +156,7 @@ try {
   await image.waitFor();
   assert.deepEqual(images, ["https://images.example.org/viewer"]);
   await image.click();
-  const viewerDialog = page.locator('dialog[aria-label="Image preview"]');
+  const viewerDialog = page.locator('dialog[aria-label="Просмотр изображения"]');
   await viewerDialog.waitFor();
   await page.keyboard.press("Escape");
   await viewerDialog.waitFor({ state: "detached" });
@@ -220,6 +225,45 @@ try {
   await page.waitForFunction(() => document.querySelector("#test-draft").value === "https://twir.app/u/test");
   assert.deepEqual(await page.evaluate(() => window.uploads), ["YWJj"]);
   assert.equal(await page.evaluate(() => window.__CPX__ === undefined && window.CPX === undefined), true);
+  const editorBundle = buildSync({
+    stdin: {
+      contents:
+        'export {openImageEditor} from "./src/viewer/image-editor.ts"; export {setViewerLanguage} from "./src/viewer/i18n.ts";',
+      resolveDir: process.cwd(),
+    },
+    bundle: true,
+    write: false,
+    globalName: "editorTest",
+  });
+  await page.addScriptTag({ content: editorBundle.outputFiles[0].text });
+  await page.evaluate(async () => {
+    window.editorTest.setViewerLanguage("ru");
+    const canvas = document.createElement("canvas");
+    canvas.width = 80;
+    canvas.height = 40;
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve));
+    window.editorTest.openImageEditor(
+      new File([blob], "test.png", { type: "image/png" }),
+      document.body,
+      async () => {},
+    );
+  });
+  const editor = page.getByRole("dialog", { name: "Редактор изображений" });
+  await editor.getByText(/Изменения видны только вам/).waitFor();
+  await editor.getByText("Повернуть ↻").click();
+  const dimensions = () => editor.locator("canvas").evaluate((c) => [c.width, c.height]);
+  assert.deepEqual(await dimensions(), [40, 80]);
+  const shortcut = (opts) => editor.dispatchEvent("keydown", { bubbles: true, cancelable: true, ...opts });
+  await shortcut({ key: "я", code: "KeyZ", ctrlKey: true });
+  assert.deepEqual(await dimensions(), [80, 40]);
+  await shortcut({ key: "Я", code: "KeyZ", ctrlKey: true, shiftKey: true });
+  assert.deepEqual(await dimensions(), [40, 80]);
+  await shortcut({ key: "ז", code: "KeyZ", metaKey: true });
+  assert.deepEqual(await dimensions(), [80, 40]);
+  await shortcut({ key: "н", code: "KeyY", ctrlKey: true });
+  assert.deepEqual(await dimensions(), [40, 80]);
+  await page.keyboard.press("Escape");
+  await editor.waitFor({ state: "detached" });
   assert.deepEqual(errors, []);
   console.log(
     "Chromium",

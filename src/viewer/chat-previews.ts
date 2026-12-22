@@ -1,3 +1,4 @@
+import { localize } from "./i18n";
 import { getChatPreviewUrl, isTwitchPageUrl } from "./shared";
 import type { ResolvePreviewPage } from "./preview-page";
 import { bindImageViewer } from "./image-viewer";
@@ -152,7 +153,7 @@ export function observeChatPreviews(
 
   function createPreviewImage(): HTMLImageElement {
     const image = owner.createElement("img");
-    image.alt = "Image preview";
+    image.alt = localize("Image preview", "Просмотр изображения");
     image.decoding = "async";
     image.referrerPolicy = "no-referrer";
     return image;
