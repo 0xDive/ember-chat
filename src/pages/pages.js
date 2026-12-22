@@ -229,6 +229,8 @@ export default function installPages(CPX) {
         "set.desc.ui": "Убрать лишнее со страницы Twitch. Всё выключено, пока не включите",
         "set.desc.general": "Язык, вид, сброс и сведения о расширении",
         "set.sec.mentions": "Подсветка",
+        "set.sec.twir": "Twir Uploader",
+        "set.sec.previews": "Предпросмотр ссылок",
         "set.sec.sizes": "Размеры",
         "set.sec.msgActions": "Ник и кнопки сообщений",
         "set.sec.mentionSound": "Звук",
@@ -312,6 +314,8 @@ export default function installPages(CPX) {
         "set.desc.ui": "Remove clutter from the Twitch page. All off until you turn it on",
         "set.desc.general": "Language, appearance, reset and about",
         "set.sec.mentions": "Highlights",
+        "set.sec.twir": "Twir Uploader",
+        "set.sec.previews": "Link previews",
         "set.sec.sizes": "Sizes",
         "set.sec.msgActions": "Names and message buttons",
         "set.sec.mentionSound": "Sound",
@@ -394,6 +398,18 @@ export default function installPages(CPX) {
             ],
           },
 
+          {
+            title: "set.sec.previews",
+            keys: [
+              "chat.previews",
+              "chat.previewClick",
+              "chat.previewMetadata",
+              "chat.previewBots",
+              "chat.previewUsers",
+              "chat.previewDomains",
+            ],
+          },
+          { title: "set.sec.twir", keys: ["chat.twir", "chat.twirInsert"], block: "twir" },
           { title: "set.sec.sizes", keys: ["chat.fontSize", "emotes.size", "chat.lineGap", "chat.emoteGap"] },
           { title: "set.sec.msgActions", keys: ["chat.nameRightClick", "chat.replyButton", "chat.copyButton"] },
           { title: "set.sec.mentions", keys: ["chat.firstMsg", "chat.firstMsgColor"] },
@@ -610,6 +626,12 @@ export default function installPages(CPX) {
     ];
 
     const DEPS = {
+      "chat.previewClick": "chat.previews",
+      "chat.previewMetadata": "chat.previews",
+      "chat.previewBots": "chat.previews",
+      "chat.previewUsers": "chat.previews",
+      "chat.previewDomains": "chat.previews",
+      "chat.twirInsert": "chat.twir",
       "chat.smooth": "chat.ownList",
       "chat.smoothAuto": "chat.ownList",
       "chat.stripes": "chat.ownList",
@@ -754,6 +776,54 @@ export default function installPages(CPX) {
     const groupBlocks = new Map();
     CPX.pages.groupBlock = (group, fn) => groupBlocks.set(group, fn);
 
+    CPX.pages.groupBlock("twir", () => {
+      const ru = CPX.i18n.lang === "ru";
+      const button = el("button", { type: "button", class: "btn" });
+      if (document.body.classList.contains("embed")) {
+        button.textContent = ru ? "Открыть настройки аккаунта Twir" : "Open Twir account settings";
+        button.onclick = () => chrome.runtime.openOptionsPage();
+        return { tail: button };
+      }
+      const identity = (globalThis.browser ?? chrome).identity;
+      if (!identity) return null;
+      const status = el("span", { class: "srow__label", role: "status" });
+      const help = el("div", { class: "srow__hint" });
+      let connected = false;
+      async function account(type) {
+        button.disabled = true;
+        try {
+          const result = await chrome.runtime.sendMessage({ type });
+          if (!result?.ok) throw new Error(result?.error || "Twir unavailable");
+          connected = result.status !== "disconnected";
+          button.hidden = !connected && !result.configured;
+          help.textContent = button.hidden
+            ? ru
+              ? "В этой сборке доступна только анонимная загрузка."
+              : "This build supports anonymous uploads only."
+            : ru
+              ? "Загрузка в аккаунт Twir требует доступа к файлам."
+              : "Uploading to your Twir account requires file access.";
+          status.textContent = {
+            connected: ru ? "Аккаунт Twir подключён" : "Twir connected",
+            disconnected: ru ? "Анонимная загрузка" : "Anonymous uploads",
+            connecting: ru ? "Ожидание входа" : "Waiting for sign-in",
+            "reconnect-required": ru ? "Требуется повторный вход" : "Sign in again",
+          }[result.status];
+          if (result.revoked === false)
+            status.textContent += ru ? " · Отзовите доступ в Twir" : " · Revoke access in Twir";
+        } catch (error) {
+          status.textContent = error.message;
+        } finally {
+          help.hidden = connected;
+          button.textContent = connected ? (ru ? "Отключить" : "Disconnect") : ru ? "Войти в Twir" : "Connect Twir";
+          button.disabled = false;
+        }
+      }
+      button.onclick = () => account(connected ? "twir-disconnect" : "twir-connect");
+      account("twir-status");
+      return { tail: el("div", { class: "twir-account" }, [status, help, button]) };
+    });
+
     const lookFns = new Set();
     CPX.pages.look = null;
     CPX.pages.onLook = (fn) => {
@@ -779,13 +849,14 @@ export default function installPages(CPX) {
         input = el("input", { type: "checkbox", class: "switch" });
         input.checked = !!values[d.key];
         input.addEventListener("change", async () => {
-          if (d.key === "card.otherRoles" && input.checked) {
+          if ((d.key === "card.otherRoles" || (d.key === "chat.twir" && DC.supported)) && input.checked) {
             input.checked = false;
 
             if (document.body.classList.contains("embed")) return chrome.runtime.openOptionsPage();
             input.disabled = true;
-            const access = { origins: ["https://roles.tv/*"] };
-            if (DC.supported) access.data_collection = CPX.ROLE_DATA;
+            const access =
+              d.key === "chat.twir" ? { data_collection: ["websiteContent"] } : { origins: ["https://roles.tv/*"] };
+            if (DC.supported && d.key === "card.otherRoles") access.data_collection = CPX.ROLE_DATA;
             try {
               if (await chrome.permissions.request(access)) {
                 await set(true);

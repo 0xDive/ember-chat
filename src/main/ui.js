@@ -307,6 +307,7 @@ export default function mainUi(CPX) {
       "keydown",
       (e) => {
         if (e.key !== "Escape" || e.isComposing) return;
+        if (e.composedPath().some((node) => node instanceof HTMLDialogElement && node.open)) return;
         hideTip();
 
         if (fsElement() === L.host || Date.now() - (L.fsOwnAt || 0) < FS_ESC_MS) {

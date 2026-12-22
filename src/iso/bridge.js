@@ -1,6 +1,6 @@
 import { BRIDGE_ID } from "../common/bridge.js";
 
-export default function isoBridge(CPX) {
+export default function isoBridge(CPX, syncViewer) {
   const log = CPX.log("iso-bridge");
   const HANDSHAKE_WINDOW_MS = 15000;
   const bornAt = Date.now();
@@ -58,6 +58,7 @@ export default function isoBridge(CPX) {
     port.onMessage.addListener((m) => {
       if (bgPort !== port) return;
       if (!m || typeof m !== "object") return;
+      if (m.t === "viewer") return syncViewer?.(m.values);
       if (m.t === "res") inflight.delete(m.id);
       if (m.t === "hello") {
         const wasDown = !bgUp;

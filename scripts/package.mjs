@@ -45,6 +45,9 @@ try {
   const source = chromium ? join(temp, "chromium") : output;
   if (chromium) {
     cpSync(output, source, { recursive: true });
+    // Pin the OAuth redirect host for unpacked Chromium installs across paths.
+    manifest.key =
+      "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArOFSCfCiKCHKUT/T/LgrlvsRQk1lftuC3d8ut4JW6t4ZODW+iVVbAFpjWKMHmLe+xFp+N6++xsRFcYiBuFQOGg+EVZkZ94squtIp2B8LDwXAE3rveuvYTHCs2yMMBSBX+It7VwobHG3qkEierD9QyV0s+OVUVzAQsytnA3tneUklg6zht3acXoDgHrind8x/HPKotqXU8dxNG7ciBpfUAp8R3ascAXdMCsoDuAeegqtSaM57u76WFpkRP62xJz377/kprJs9n44BhQlyya100/6BxT2RCfY+kWIB7nLogREsFa1EcBDcfgO3dCcVMJDHJa6QvpgvAgcjwhwa+DiejwIDAQAB";
     delete manifest.browser_specific_settings;
     delete manifest.page_action;
     manifest.background = { service_worker: "bg.js" };

@@ -40,6 +40,10 @@ export default function bgRouter(CPX) {
       for (const k in (d && d.changes) || {}) if (siteSetting(k)) ch[k] = d.changes[k];
       return Object.keys(ch).length ? { changes: ch } : undefined;
     }
+    const viewerKey = (key) => /^chat\.(preview|twir)/.test(key);
+    function sendViewer(port, values) {
+      post(port, { t: "viewer", values: Object.fromEntries(Object.entries(values).filter(([k]) => viewerKey(k))) });
+    }
     function sendEvt(t, e, d) {
       if (t.site !== "twitch") {
         d = siteEvent(e, d);
@@ -124,6 +128,7 @@ export default function bgRouter(CPX) {
       set.add(tab);
       keepAwake();
       post(port, { t: "hello" });
+      CPX.settings.load().then((values) => sendViewer(port, values));
       ev.emit(other ? "site:open" : "tab:open", tab);
 
       port.onMessage.addListener((m) => {
@@ -205,6 +210,11 @@ export default function bgRouter(CPX) {
       },
 
       broadcast(e, d) {
+        if (e === "settings.changed" && Object.keys(d.changes).some(viewerKey)) {
+          CPX.settings.load().then((values) => {
+            for (const t of [...tabs, ...siteTabs]) sendViewer(t.port, values);
+          });
+        }
         for (const t of tabs) post(t.port, { t: "evt", e, d });
         for (const t of siteTabs) sendEvt(t, e, d);
         for (const p of extPorts) post(p, { t: "evt", e, d });

@@ -11,6 +11,8 @@ permissions:
 concurrency:
   group: ember-release
   cancel-in-progress: false
+env:
+  TWIR_CLIENT_ID: ${{ vars.TWIR_CLIENT_ID }}
 jobs:
   release:
     if: github.ref == 'refs/heads/main'
@@ -29,6 +31,7 @@ jobs:
           cache: npm
       - name: Check release tag
         run: |
+          test -n "$TWIR_CLIENT_ID" || { echo "::error::Set the TWIR_CLIENT_ID repository variable"; exit 1; }
           version=$(node -p "require('./package.json').version")
           git merge-base --is-ancestor "v$version" "$GITHUB_SHA"
           git diff --exit-code "v$version" "$GITHUB_SHA" -- extension

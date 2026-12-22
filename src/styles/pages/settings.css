@@ -488,3 +488,16 @@ body.options {
     display: none;
   }
 }
+
+.twir-account {
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.twir-account .btn {
+  justify-self: start;
+}
+.twir-account [hidden] {
+  display: none;
+}

@@ -1,6 +1,85 @@
 export default function commonSettingsChat(CPX) {
   CPX.defineSettings("chat", [
     {
+      key: "chat.previews",
+      type: "bool",
+      def: false,
+      label: { ru: "Миниатюры под сообщениями", en: "Thumbnails below messages" },
+      hint: {
+        ru: "Twitch и Kick. Сайты по ссылкам увидят ваш IP-адрес даже без клика.",
+        en: "Twitch and Kick. Linked sites can see your IP even without a click.",
+      },
+    },
+    {
+      key: "chat.previewClick",
+      type: "select",
+      def: "viewer",
+      label: { ru: "При нажатии", en: "On click" },
+      options: [
+        { v: "viewer", ru: "На весь экран", en: "Full screen" },
+        { v: "site", ru: "Открыть сайт", en: "Open website" },
+      ],
+    },
+    {
+      key: "chat.previewMetadata",
+      type: "bool",
+      def: false,
+      label: { ru: "Искать обложки страниц", en: "Look up page images" },
+      hint: {
+        ru: "Дополнительный запрос, если ссылка не ведёт на картинку. Работает на сайтах, разрешающих чтение страницы.",
+        en: "Extra request for non-image links. Requires cross-origin access to the page.",
+      },
+    },
+    {
+      key: "chat.previewBots",
+      type: "bool",
+      def: true,
+      label: { ru: "Скрывать миниатюры ботов", en: "Hide previews from bots" },
+    },
+    {
+      key: "chat.previewUsers",
+      type: "text",
+      rows: 2,
+      max: 4000,
+      def: "",
+      label: { ru: "Исключить авторов", en: "Excluded authors" },
+      hint: { ru: "Логины через запятую или пробел", en: "Logins separated by commas or spaces" },
+    },
+    {
+      key: "chat.previewDomains",
+      type: "text",
+      rows: 2,
+      max: 4000,
+      def: "",
+      label: { ru: "Исключить сайты", en: "Excluded sites" },
+      hint: {
+        ru: "Домены через запятую, включая их поддомены",
+        en: "Comma-separated domains. Subdomains are also blocked.",
+      },
+    },
+    {
+      key: "chat.twir",
+      type: "bool",
+      def: false,
+      label: { ru: "Загрузка картинок из буфера", en: "Upload pasted images" },
+      caution: {
+        ru: "При вставке в чат файл сразу попадёт на Twir по публичной ссылке. Закрытие панели не удалит файл.",
+        en: "Pasting into chat uploads the file to Twir immediately via a public link. Closing the panel does not delete it.",
+      },
+      hint: {
+        ru: "Нажмите на загруженное изображение для обрезки, рисования или поворота.",
+        en: "Click the uploaded image to crop, draw or rotate.",
+      },
+    },
+    {
+      key: "chat.twirInsert",
+      type: "bool",
+      def: false,
+      label: { ru: "Вставлять ссылку в черновик", en: "Insert link in draft" },
+      hint: { ru: "Отправка сообщения остаётся ручной", en: "You still send the message yourself" },
+    },
+
+    {
       key: "chat.ownList",
       type: "bool",
       def: true,

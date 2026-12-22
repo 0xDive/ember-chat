@@ -2,6 +2,8 @@ name: CI
 on: [push, pull_request]
 permissions:
   contents: read
+env:
+  TWIR_CLIENT_ID: ${{ vars.TWIR_CLIENT_ID }}
 jobs:
   verify:
     runs-on: ubuntu-latest
