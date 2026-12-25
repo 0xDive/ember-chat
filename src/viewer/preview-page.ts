@@ -7,13 +7,9 @@ export interface PreviewPage {
   html: string;
   url: string;
 }
-export type LoadPreviewPage = (url: string) => Promise<PreviewPage | null>;
 export type ResolvePreviewPage = (url: string) => Promise<string | null>;
-export interface PreviewPageReply {
-  page: PreviewPage | null;
-}
 
-// Metadata can be supplied by any HTTP(S) page; keep query parameters and reject credentials.
+// Metadata can be supplied by any public HTTPS page; keep query parameters and reject credentials.
 export function getPreviewPageUrl(value: unknown): string | null {
   if (typeof value !== "string" || !getChatPreviewUrl(value)) return null;
   const url = new URL(value);
@@ -31,7 +27,7 @@ export async function loadPreviewPage(
     const response = await fetcher(url, {
       credentials: "omit",
       referrerPolicy: "no-referrer",
-      redirect: "follow",
+      redirect: "error",
       signal: AbortSignal.timeout(PREVIEW_PAGE_TIMEOUT_MS),
     });
     const finalUrl = getPreviewPageUrl(response.url || url);
@@ -48,9 +44,12 @@ export async function loadPreviewPage(
       while (true) {
         const { done, value: chunk } = await reader.read();
         if (done) return { html: html + decoder.decode(), url: finalUrl };
-        size += chunk.byteLength;
-        if (size > MAX_PREVIEW_PAGE_SIZE) return null;
-        html += decoder.decode(chunk, { stream: true });
+        const part = chunk.subarray(0, MAX_PREVIEW_PAGE_SIZE - size);
+        size += part.byteLength;
+        html += decoder.decode(part, { stream: true });
+        if (size === MAX_PREVIEW_PAGE_SIZE || /<\/head\s*>/i.test(html)) {
+          return { html, url: finalUrl };
+        }
       }
     } finally {
       await reader.cancel();
@@ -96,7 +95,12 @@ export function extractPreviewImage(html: string, pageUrl: string): string | nul
   return null;
 }
 
-export function createPreviewPageResolver(load: LoadPreviewPage): ResolvePreviewPage {
+export async function resolvePreviewPage(url: string): Promise<string | null> {
+  const page = await loadPreviewPage(url);
+  return page && extractPreviewImage(page.html, page.url);
+}
+
+export function createPreviewPageResolver(load: ResolvePreviewPage): ResolvePreviewPage {
   const cache = new Map<string, Promise<string | null>>();
   return (value) => {
     const url = getPreviewPageUrl(value);
@@ -105,8 +109,11 @@ export function createPreviewPageResolver(load: LoadPreviewPage): ResolvePreview
     if (previous) return previous;
     const pending = Promise.resolve()
       .then(() => load(url))
-      .then((page) => (page === null ? null : extractPreviewImage(page.html, page.url)))
-      .catch(() => null);
+      .catch(() => null)
+      .then((image) => {
+        if (!image && cache.get(url) === pending) cache.delete(url);
+        return image;
+      });
     cache.set(url, pending);
     if (cache.size > 128) cache.delete(cache.keys().next().value!);
     return pending;

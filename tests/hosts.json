@@ -1,5 +1,8 @@
 [
+  "*",
   "*.twitch.tv",
+  "i.ruina.team",
+  "t.me",
   "7tv.app",
   "7tv.io",
   "api.betterttv.net",

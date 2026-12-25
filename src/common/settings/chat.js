@@ -26,8 +26,8 @@ export default function commonSettingsChat(CPX) {
       def: false,
       label: { ru: "Искать обложки страниц", en: "Look up page images" },
       hint: {
-        ru: "Дополнительный запрос, если ссылка не ведёт на картинку. Работает на сайтах, разрешающих чтение страницы.",
-        en: "Extra request for non-image links. Requires cross-origin access to the page.",
+        ru: "Дополнительный запрос, если ссылка не ведёт на картинку. Telegram поддерживается сразу. Для других сайтов может понадобиться разрешение ниже.",
+        en: "Extra request for non-image links. Telegram works by default. Other sites may need the permission below.",
       },
     },
     {
@@ -63,8 +63,8 @@ export default function commonSettingsChat(CPX) {
       def: false,
       label: { ru: "Загрузка картинок из буфера", en: "Upload pasted images" },
       caution: {
-        ru: "При вставке в чат файл сразу попадёт на Twir по публичной ссылке. Закрытие панели не удалит файл.",
-        en: "Pasting into chat uploads the file to Twir immediately via a public link. Closing the panel does not delete it.",
+        ru: "При вставке в чат файл сразу попадёт на выбранный сервис по публичной ссылке. Закрытие панели не удалит файл.",
+        en: "Pasting into chat uploads the file to the selected service immediately via a public link. Closing the panel does not delete it.",
       },
       hint: {
         ru: "Нажмите на загруженное изображение для обрезки, рисования или поворота.",

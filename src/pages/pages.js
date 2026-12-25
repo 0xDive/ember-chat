@@ -1,3 +1,4 @@
+import { uploaderSettings } from "./uploaders";
 export default function installPages(CPX) {
   CPX.i18n.add({
     ru: {
@@ -229,7 +230,7 @@ export default function installPages(CPX) {
         "set.desc.ui": "Убрать лишнее со страницы Twitch. Всё выключено, пока не включите",
         "set.desc.general": "Язык, вид, сброс и сведения о расширении",
         "set.sec.mentions": "Подсветка",
-        "set.sec.twir": "Twir Uploader",
+        "set.sec.twir": "Загрузка изображений",
         "set.sec.previews": "Предпросмотр ссылок",
         "set.sec.sizes": "Размеры",
         "set.sec.msgActions": "Ник и кнопки сообщений",
@@ -314,7 +315,7 @@ export default function installPages(CPX) {
         "set.desc.ui": "Remove clutter from the Twitch page. All off until you turn it on",
         "set.desc.general": "Language, appearance, reset and about",
         "set.sec.mentions": "Highlights",
-        "set.sec.twir": "Twir Uploader",
+        "set.sec.twir": "Image uploads",
         "set.sec.previews": "Link previews",
         "set.sec.sizes": "Sizes",
         "set.sec.msgActions": "Names and message buttons",
@@ -400,6 +401,7 @@ export default function installPages(CPX) {
 
           {
             title: "set.sec.previews",
+            block: "previewAccess",
             keys: [
               "chat.previews",
               "chat.previewClick",
@@ -776,16 +778,48 @@ export default function installPages(CPX) {
     const groupBlocks = new Map();
     CPX.pages.groupBlock = (group, fn) => groupBlocks.set(group, fn);
 
-    CPX.pages.groupBlock("twir", () => {
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== "local" || !changes.uploaders?.newValue) return;
+      document
+        .querySelector("#upload-service")
+        ?.closest(".uploaders")
+        ?.dispatchEvent(new CustomEvent("profileschanged", { detail: changes.uploaders.newValue }));
+    });
+
+    CPX.pages.groupBlock("previewAccess", () => {
+      const ru = CPX.i18n.lang === "ru";
+      const access = { origins: ["https://*/*"] };
+      const button = el("button", { type: "button", class: "btn" });
+      let granted = false;
+      function update(value) {
+        granted = value;
+        button.textContent = granted
+          ? ru
+            ? "Отозвать доступ ко всем HTTPS-сайтам"
+            : "Revoke access to all HTTPS sites"
+          : ru
+            ? "Разрешить обложки со всех HTTPS-сайтов"
+            : "Allow covers from all HTTPS sites";
+      }
+      chrome.permissions.contains(access).then(update);
+      button.onclick = async () => {
+        if (document.body.classList.contains("embed"))
+          return chrome.tabs.create({ url: chrome.runtime.getURL("pages/options.html#chat") });
+        try {
+          if (granted) await chrome.permissions.remove(access);
+          else await chrome.permissions.request(access);
+          update(await chrome.permissions.contains(access));
+        } catch {
+          button.textContent = ru ? "Не удалось изменить доступ. Повторить" : "Could not change access. Retry";
+        }
+      };
+      return { tail: button };
+    });
+
+    CPX.pages.groupBlock("twir", () => uploaderSettings(el, CPX.i18n.lang === "ru", twirAccount));
+    function twirAccount() {
       const ru = CPX.i18n.lang === "ru";
       const button = el("button", { type: "button", class: "btn" });
-      if (document.body.classList.contains("embed")) {
-        button.textContent = ru ? "Открыть настройки аккаунта Twir" : "Open Twir account settings";
-        button.onclick = () => chrome.runtime.openOptionsPage();
-        return { tail: button };
-      }
-      const identity = (globalThis.browser ?? chrome).identity;
-      if (!identity) return null;
       const status = el("span", { class: "srow__label", role: "status" });
       const help = el("div", { class: "srow__hint" });
       let connected = false;
@@ -821,8 +855,8 @@ export default function installPages(CPX) {
       }
       button.onclick = () => account(connected ? "twir-disconnect" : "twir-connect");
       account("twir-status");
-      return { tail: el("div", { class: "twir-account" }, [status, help, button]) };
-    });
+      return el("div", { class: "twir-account" }, [status, help, button]);
+    }
 
     const lookFns = new Set();
     CPX.pages.look = null;

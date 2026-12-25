@@ -36,7 +36,9 @@ export default function bgSites(CPX) {
 
     async function granted(site) {
       try {
-        return await chrome.permissions.contains({ origins: SITES[site].origins });
+        // Permission to read preview metadata on all HTTPS sites must not enable Kick.
+        const { origins } = await chrome.permissions.getAll();
+        return SITES[site].origins.every((origin) => origins.includes(origin));
       } catch (_) {
         return false;
       }
