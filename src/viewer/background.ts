@@ -1,4 +1,9 @@
-import { errorMessage, isAllowedPage, type UploadReply } from "./shared";
+import { localize, setViewerLanguage } from "./i18n";
+import { getPreviewPageUrl, resolvePreviewPage } from "./preview-page";
+import { createPreviewFilter, normalizeDomainList } from "./preview-filters";
+import { ruinaTab, publicRuinaLink } from "./ruina";
+import { defaults, ruinaMode } from "./uploaders";
+import { errorMessage, isAllowedPage, type ImagePayload, type UploadReply } from "./shared";
 import { decodeImage, uploadFile, UploadHttpError } from "./upload";
 const browser = globalThis.browser ?? chrome;
 import { isAccountAction, type AccountReply } from "./accounts";
@@ -17,6 +22,24 @@ const auth = createTwirAuth({
 
 export function registerBackground() {
   browser.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
+    if (message && typeof message === "object" && "type" in message && message.type === "preview-image") {
+      const url = getPreviewPageUrl("url" in message && message.url);
+      if (!url || sender.id !== browser.runtime.id || !sender.tab || !sender.url || !isAllowedPage(sender.url))
+        return false;
+      void browser.storage.local
+        .get("settings")
+        .then(({ settings }) => {
+          if (settings?.["chat.previews"] !== true || settings["chat.previewMetadata"] !== true) return null;
+          const filter = createPreviewFilter({
+            blockedDomains: normalizeDomainList(settings["chat.previewDomains"]),
+            blockedUsers: [],
+            hideBots: false,
+          });
+          return filter.blocksUrl(url) ? null : resolvePreviewPage(url);
+        })
+        .then(sendResponse, () => sendResponse(null));
+      return true;
+    }
     if (message && typeof message === "object" && "type" in message && isAccountAction(message.type)) {
       if (
         sender.id !== browser.runtime.id ||
@@ -57,16 +80,30 @@ async function handleUpload(
   if (activeTabs.has(tabId)) return { ok: false, error: "An image is already being uploaded in this tab." };
   activeTabs.add(tabId);
   try {
-    const { settings } = await browser.storage.local.get("settings");
-    if (settings?.["chat.twir"] !== true) throw new Error("Twir uploads disabled");
+    const { settings, uploaders = defaults } = await browser.storage.local.get(["settings", "uploaders"]);
+    setViewerLanguage(settings?.["general.lang"]);
+    if (settings?.["chat.twir"] !== true) throw new Error("Image uploads disabled");
     const permissions = await browser.permissions.getAll();
     if (permissions.data_collection && !permissions.data_collection.includes("websiteContent"))
-      throw new Error("Enable website content sharing for Twir in Ember settings.");
+      throw new Error("Enable website content sharing in Ember settings.");
     const image = "image" in message ? message.image : undefined;
     const file = decodeImage(image); // Validate before reading credentials or refreshing a token.
-    const access = await auth.accessToken();
+    if (uploaders.active === "ruina") {
+      const mode = ruinaMode(uploaders);
+      const max = mode === "anonymous" ? 10 : 20;
+      if (file.size > max * 1024 * 1024)
+        throw new Error(
+          localize(`Ruina allows up to ${max} MiB in this mode.`, `В этом режиме Ruina принимает до ${max} МиБ.`),
+        );
+      if (mode === "anonymous") {
+        const payload = { name: file.name, mimeType: file.type, base64: (image as ImagePayload).base64 };
+        const result = await ruinaTab("upload", null, payload);
+        return { ok: true, url: publicRuinaLink(result.url) };
+      }
+    }
+    const access = uploaders.active === "twir" ? await auth.accessToken() : undefined;
     try {
-      const url = await uploadFile(file, undefined, undefined, access?.token);
+      const url = await uploadFile(file, undefined, undefined, access?.token, uploaders);
       return { ok: true, url };
     } catch (error) {
       if (access && error instanceof UploadHttpError && error.status === 401) await auth.rejectAccess(access);

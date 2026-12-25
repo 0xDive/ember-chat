@@ -6,17 +6,17 @@ import { findChatInput } from "./notice-placement";
 import { errorMessage, isAllowedPage, validateImage, type ImagePayload } from "./shared";
 import { registerChatPreviews } from "./chat-previews";
 import { normalizeSettings } from "./settings";
-import { createPreviewPageResolver, loadPreviewPage } from "./preview-page";
+import { createPreviewPageResolver } from "./preview-page";
 
 export default function installViewer() {
   let current = normalizeSettings({});
   let uploads = false;
-  const resolve = createPreviewPageResolver(loadPreviewPage);
+  const resolve = createPreviewPageResolver((url) => chrome.runtime.sendMessage({ type: "preview-image", url }));
   const resolvePage = (url: string) => (current.metadata ? resolve(url) : Promise.resolve(null));
   async function upload(image: ImagePayload) {
-    if (!uploads) throw new Error(localize("Twir uploads disabled", "Загрузка в Twir выключена"));
+    if (!uploads) throw new Error(localize("Uploads disabled", "Загрузка выключена"));
     const result = await chrome.runtime.sendMessage({ type: "upload-image", image });
-    if (!result?.ok) throw new Error(result?.error || localize("Twir unavailable", "Twir недоступен"));
+    if (!result?.ok) throw new Error(result?.error || localize("Uploader unavailable", "Загрузчик недоступен"));
     return result.url;
   }
   let busy = false;

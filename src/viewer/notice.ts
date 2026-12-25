@@ -2,7 +2,7 @@ import { localize } from "./i18n";
 import { createCopyButton, type WriteText } from "./copy-button";
 import { observeSend, type Editor } from "./editor";
 import { mountNotice } from "./notice-placement";
-import { getUploaderImageUrl } from "./shared";
+import { getChatPreviewUrl } from "./shared";
 import { bindImageViewer } from "./image-viewer";
 import { openImageEditor } from "./image-editor";
 const BRAND_NAME = "Ember";
@@ -155,7 +155,7 @@ export function createNotice(
     links.replaceChildren();
     for (const [index, url] of urls.entries()) {
       const upload = document.createElement("div");
-      const imageUrl = getUploaderImageUrl(url);
+      const imageUrl = getChatPreviewUrl(url);
       if (imageUrl) {
         const preview = document.createElement("a");
         preview.className = "preview";

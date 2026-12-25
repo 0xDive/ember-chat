@@ -4,7 +4,7 @@
   "short_name": "Ember",
   "description": "__MSG_extDescription__",
   "default_locale": "ru",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "icons": {
     "16": "icons/16.png",
     "32": "icons/32.png",
@@ -34,10 +34,13 @@
   ],
   "optional_host_permissions": [
     "https://kick.com/*",
-    "https://roles.tv/*"
+    "https://roles.tv/*",
+    "https://*/*"
   ],
   "host_permissions": [
     "https://twir.app/*",
+    "https://i.ruina.team/*",
+    "https://t.me/*",
     "https://*.twitch.tv/*"
   ],
   "content_scripts": [
@@ -158,6 +161,6 @@
     }
   },
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'self' https://twir.app https://*.twitch.tv https://kick.com https://roles.tv https://7tv.io https://cdn.7tv.app wss://events.7tv.io https://api.betterttv.net wss://sockets.betterttv.net https://api.frankerfacez.com https://api.ffzap.com https://logs.twitchmetrics.xyz https://logs.spanix.team https://logs.zonian.dev blob: data:"
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'self' https: wss://events.7tv.io wss://sockets.betterttv.net blob: data:"
   }
 }

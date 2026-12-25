@@ -109,7 +109,7 @@ test("roles remain opt-in with matching Firefox permissions", () => {
   assert.deepEqual(runtime.ROLE_DATA, manifest.browser_specific_settings.gecko.data_collection_permissions.optional);
   assert.ok(manifest.optional_host_permissions.includes("https://roles.tv/*"));
   assert.ok(!manifest.host_permissions.includes("https://roles.tv/*"));
-  assert.ok(manifest.content_security_policy.extension_pages.includes("https://roles.tv"));
+  assert.ok(manifest.content_security_policy.extension_pages.includes("connect-src 'self' https: "));
 });
 
 for (const [file, url] of [

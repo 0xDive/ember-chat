@@ -1,25 +1,15 @@
-import {
-  MAX_IMAGE_SIZE,
-  UPLOAD_ENDPOINT,
-  errorMessage,
-  getUploaderImageUrl,
-  validateImage,
-} from "./shared";
+import { localize } from "./i18n";
+import { defaults, selectedUploader, type Uploaders } from "./uploaders";
+import { MAX_IMAGE_SIZE, getChatPreviewUrl, errorMessage, getUploaderImageUrl, validateImage } from "./shared";
 import { UPLOAD_TIMEOUT_MS } from "./config";
 
 export function decodeImage(payload: unknown): File {
   if (!payload || typeof payload !== "object") throw new Error("Invalid image data.");
   const { name, mimeType, base64 } = payload as Record<string, unknown>;
-  if (
-    typeof name !== "string" ||
-    name.length > 255 ||
-    typeof mimeType !== "string" ||
-    typeof base64 !== "string"
-  ) {
+  if (typeof name !== "string" || name.length > 255 || typeof mimeType !== "string" || typeof base64 !== "string") {
     throw new Error("Invalid image data.");
   }
-  if (base64.length > 4 * Math.ceil(MAX_IMAGE_SIZE / 3))
-    throw new Error("The image exceeds the 25 MiB size limit.");
+  if (base64.length > 4 * Math.ceil(MAX_IMAGE_SIZE / 3)) throw new Error("The image exceeds the 25 MiB size limit.");
   if (base64.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(base64)) {
     throw new Error("The image is corrupted.");
   }
@@ -60,30 +50,23 @@ export class UploadHttpError extends Error {
   }
 }
 
-export async function uploadImage(
-  payload: unknown,
-  fetcher: Fetch = fetch,
-  timeoutMs = UPLOAD_TIMEOUT_MS,
-  accessToken?: string,
-): Promise<string> {
-  return uploadFile(decodeImage(payload), fetcher, timeoutMs, accessToken);
-}
-
 // Background can decode once before refreshing credentials and reuse the File.
 export async function uploadFile(
   file: File,
   fetcher: Fetch = fetch,
   timeoutMs = UPLOAD_TIMEOUT_MS,
   accessToken?: string,
+  config: Uploaders = defaults,
 ): Promise<string> {
+  const profile = selectedUploader(config, accessToken);
   validateImage(file.type, file.size);
   const form = new FormData();
-  form.append("file", file);
+  form.append(profile.field, file);
   let response: Response;
   try {
-    response = await fetcher(UPLOAD_ENDPOINT, {
+    response = await fetcher(profile.endpoint, {
       method: "POST",
-      ...(accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : {}),
+      ...(profile.value ? { headers: { [profile.header]: profile.value } } : {}),
       body: form,
       credentials: "omit",
       referrerPolicy: "no-referrer",
@@ -92,18 +75,25 @@ export async function uploadFile(
     });
   } catch (error) {
     if (error instanceof Error && ["TimeoutError", "AbortError"].includes(error.name)) {
-      throw new Error(
-        `Twir did not respond within ${timeoutMs / 1_000} seconds. Please try again.`,
-      );
+      throw new Error(`${profile.name} did not respond within ${timeoutMs / 1_000} seconds. Please try again.`);
     }
     throw new Error(
-      `Could not connect to Twir. Check your network connection and permission to access twir.app.\n${errorMessage(error)}`,
+      `Could not connect to ${profile.name}. Check network and site permissions.\n${errorMessage(error)}`,
     );
   }
   if (!response.ok) {
+    if (profile.id === "ruina" && config.ruinaMode === "twitch" && [401, 403].includes(response.status))
+      throw new UploadHttpError(
+        response.status,
+        localize("Sign in to Ruina through Twitch again.", "Повторите вход в Ruina через Twitch."),
+      );
+    if (profile.id !== "twir") {
+      const hint = [401, 403].includes(response.status) ? " Check API token and permissions." : "";
+      throw new UploadHttpError(response.status, `${profile.name}: HTTP ${response.status}.${hint}`);
+    }
     const messages: Record<number, string> = {
       401: accessToken
-        ? "Your Twir connection has expired. Reconnect Twir in Settings → Chat → Twir Uploader."
+        ? "Your Twir connection has expired. Reconnect Twir in Settings → Chat → Image uploads."
         : "Twir requires authentication. Anonymous uploads are currently unavailable.",
       403: accessToken
         ? "Twir denied this upload. Check your account permissions in Twir."
@@ -112,16 +102,23 @@ export async function uploadFile(
       415: "Twir does not support this image format.",
       429: "Too many uploads. Please wait and try again.",
     };
-    throw new UploadHttpError(
-      response.status,
-      messages[response.status] ?? `Twir error: HTTP ${response.status}.`,
-    );
+    throw new UploadHttpError(response.status, messages[response.status] ?? `Twir error: HTTP ${response.status}.`);
   }
   let body: unknown;
   try {
-    body = await response.json();
+    body = profile.path ? await response.json() : (await response.text()).trim();
   } catch {
-    throw new Error("Twir returned invalid JSON.");
+    throw new Error(`${profile.name} returned invalid JSON.`);
   }
-  return parseUploadUrl(body);
+  if (profile.id === "twir") return parseUploadUrl(body);
+  const path = profile.id === "ruina" && response.status === 202 ? "postUrl" : profile.path;
+  for (const key of path ? path.split(".") : []) {
+    if (!body || typeof body !== "object" || !Object.hasOwn(body, key))
+      throw new Error(`Missing response field: ${path}`);
+    body = (body as Record<string, unknown>)[key];
+  }
+  const url = typeof body === "string" && getChatPreviewUrl(body);
+  if (!url || (profile.id === "ruina" && new URL(url).origin !== "https://i.ruina.team"))
+    throw new Error(`${profile.name} returned an invalid image link.`);
+  return url;
 }

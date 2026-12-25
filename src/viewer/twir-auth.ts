@@ -7,7 +7,7 @@ export const TWIR_RESOURCE = "https://twir.app/api";
 export const TWIR_SCOPE = "files:edit";
 const REQUEST_TIMEOUT = 15_000;
 export const AUTH_ATTEMPT_LIFETIME = 10 * 60_000;
-const RECONNECT = "Your Twir connection has expired. Reconnect Twir in Settings → Chat → Twir Uploader.";
+const RECONNECT = "Your Twir connection has expired. Reconnect Twir in Settings → Chat → Image uploads.";
 
 export interface OAuthClient {
   id: string;
@@ -429,7 +429,7 @@ export function createTwirAuth({
       const session = await sessionState();
       if (session.attempt && session.attempt.expiresAt > now()) {
         throw new Error(
-          "Finish connecting Twir before uploading, or cancel sign-in in Settings → Chat → Twir Uploader.",
+          "Finish connecting Twir before uploading, or cancel sign-in in Settings → Chat → Image uploads.",
         );
       }
       if (!record.grant) return null;

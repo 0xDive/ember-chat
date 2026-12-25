@@ -501,3 +501,33 @@ body.options {
 .twir-account [hidden] {
   display: none;
 }
+
+.uploaders {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.uploaders__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.uploaders__field {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+  align-items: center;
+  gap: 6px;
+}
+.uploaders select {
+  appearance: auto;
+  padding-right: 8px;
+}
+.uploaders a {
+  color: var(--cpx-lav);
+  justify-self: start;
+}
+.uploaders :empty:is(.srow__hint, .uploaders) {
+  display: none;
+}
