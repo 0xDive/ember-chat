@@ -1,9 +1,8 @@
 import { localize, setViewerLanguage } from "./i18n";
 import { getPreviewPageUrl, resolvePreviewPage } from "./preview-page";
 import { createPreviewFilter, normalizeDomainList } from "./preview-filters";
-import { ruinaTab, publicRuinaLink } from "./ruina";
-import { defaults, ruinaMode } from "./uploaders";
-import { errorMessage, isAllowedPage, type ImagePayload, type UploadReply } from "./shared";
+import { defaults, ruinaAccess } from "./uploaders";
+import { errorMessage, isAllowedPage, type UploadReply } from "./shared";
 import { decodeImage, uploadFile, UploadHttpError } from "./upload";
 const browser = globalThis.browser ?? chrome;
 import { isAccountAction, type AccountReply } from "./accounts";
@@ -89,17 +88,15 @@ async function handleUpload(
     const image = "image" in message ? message.image : undefined;
     const file = decodeImage(image); // Validate before reading credentials or refreshing a token.
     if (uploaders.active === "ruina") {
-      const mode = ruinaMode(uploaders);
-      const max = mode === "anonymous" ? 10 : 20;
-      if (file.size > max * 1024 * 1024)
+      if (file.size > 20 * 1024 * 1024)
+        throw new Error(localize("Ruina allows up to 20 MiB.", "Ruina принимает изображения до 20 МиБ."));
+      if (uploaders.ruinaToken && !(await browser.permissions.contains(ruinaAccess)))
         throw new Error(
-          localize(`Ruina allows up to ${max} MiB in this mode.`, `В этом режиме Ruina принимает до ${max} МиБ.`),
+          localize(
+            "Save the Chatterino key again and allow access to i.ruina.team.",
+            "Сохраните ключ Chatterino ещё раз и разрешите доступ к i.ruina.team.",
+          ),
         );
-      if (mode === "anonymous") {
-        const payload = { name: file.name, mimeType: file.type, base64: (image as ImagePayload).base64 };
-        const result = await ruinaTab("upload", null, payload);
-        return { ok: true, url: publicRuinaLink(result.url) };
-      }
     }
     const access = uploaders.active === "twir" ? await auth.accessToken() : undefined;
     try {

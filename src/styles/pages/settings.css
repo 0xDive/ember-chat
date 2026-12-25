@@ -502,32 +502,35 @@ body.options {
   display: none;
 }
 
+.set-block:has(> .uploaders) {
+  padding: 0;
+}
 .uploaders {
-  display: grid;
-  gap: 10px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .uploaders__actions {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   flex-wrap: wrap;
   gap: 10px;
 }
-.uploaders__field {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
-  align-items: center;
-  gap: 6px;
+.uploaders__details > .uploaders__actions,
+.uploaders > .srow__hint:not(:empty),
+.uploaders__details > .srow__hint,
+.uploaders__details > .twir-account {
+  padding-bottom: 12px;
 }
-.uploaders select {
-  appearance: auto;
-  padding-right: 8px;
+.uploaders .fld:not(.fld--sel) {
+  width: min(100%, 300px);
 }
-.uploaders a {
-  color: var(--cpx-lav);
-  justify-self: start;
+.uploaders .srow > .uploaders__actions {
+  flex: 1 1 340px;
 }
-.uploaders :empty:is(.srow__hint, .uploaders) {
-  display: none;
+.uploaders .fld--sel {
+  flex: 0 1 185px;
+}
+.uploaders > .srow__hint {
+  text-align: right;
 }

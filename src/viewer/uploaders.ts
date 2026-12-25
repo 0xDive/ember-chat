@@ -1,4 +1,3 @@
-import type { RuinaAccount } from "./ruina";
 import { localize } from "./i18n";
 import { getChatPreviewUrl, UPLOAD_ENDPOINT } from "./shared";
 
@@ -15,17 +14,19 @@ export interface CustomUploader {
 export interface Uploaders {
   active: string;
   ruinaToken: string;
-  ruinaMode?: "anonymous" | "twitch" | "token";
-  ruinaAccount?: RuinaAccount | null;
   custom: CustomUploader[];
 }
 
 export const defaults: Uploaders = { active: "ruina", ruinaToken: "", custom: [] };
-export function ruinaMode(config: Uploaders) {
-  return config.ruinaMode ?? (config.ruinaToken ? "token" : "anonymous");
-}
+export const ruinaEndpoint = "https://i.ruina.team/api/v1/compat/upload?preview=1";
+export const ruinaAccess = { origins: [new URL(ruinaEndpoint).origin + "/*"] };
 
-export const ruinaEndpoint = "https://i.ruina.team/api/v1/compat/upload";
+export function normalizeRuinaKey(value: string) {
+  return value
+    .trim()
+    .replace(/^(?:Authorization:\s*)?Bearer\s+/i, "")
+    .trim();
+}
 
 export function validCustom(profile: CustomUploader) {
   return (
@@ -51,15 +52,12 @@ export function selectedUploader(config: Uploaders, twirToken?: string) {
       value: twirToken ? "Bearer " + twirToken : "",
     };
   if (config.active === "ruina") {
-    const mode = ruinaMode(config);
-    if (mode === "twitch" && !config.ruinaAccount?.token?.startsWith("pat_"))
-      throw new Error(localize("Sign in to Ruina through Twitch again.", "Повторите вход в Ruina через Twitch."));
-    const token = mode === "twitch" ? config.ruinaAccount?.token : config.ruinaToken;
-    if (mode === "anonymous" || !token?.startsWith("pat_"))
+    const token = normalizeRuinaKey(config.ruinaToken || "");
+    if (!/^pat_\S+$/.test(token))
       throw new Error(
         localize(
-          "Set your Ruina token (pat_…) in Chat → Image uploads.",
-          "Укажите токен Ruina (pat_…) в разделе «Чат → Загрузка изображений».",
+          "Set your Ruina Chatterino key (pat_…) in Chat → Image uploads.",
+          "Укажите ключ Chatterino для Ruina (pat_…) в разделе «Чат → Загрузка изображений».",
         ),
       );
     return {
@@ -67,7 +65,7 @@ export function selectedUploader(config: Uploaders, twirToken?: string) {
       name: "Ruina",
       endpoint: ruinaEndpoint,
       field: "file",
-      path: "url",
+      path: "postUrl",
       header: "Authorization",
       value: "Bearer " + token,
     };

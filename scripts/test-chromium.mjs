@@ -45,93 +45,20 @@ try {
   const service = page.locator("#upload-service");
   await page.waitForFunction(() => document.querySelector("#upload-service")?.value === "ruina");
   const uploader = page.locator(".uploaders").first();
-  const mode = page.locator("#ruina-mode");
-  assert.equal(await mode.inputValue(), "anonymous");
-  // Exercise the real extension messaging and tab flow against an offline Ruina fixture.
-  // Extension-initiated first navigations can precede Playwright routing.
-  // Start on a blank tab so even the OAuth redirect stays inside this fixture.
-  const routeNewTabs = () => {
-    const create = chrome.tabs.create.bind(chrome.tabs);
-    chrome.tabs.create = async (options) => {
-      if (!options.url.startsWith("https://i.ruina.team/")) return create(options);
-      const tab = await create({ ...options, url: "about:blank" });
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      return chrome.tabs.update(tab.id, { url: options.url });
-    };
-  };
+  assert.equal(await uploader.locator("#ruina-mode, a").count(), 0);
+  assert.equal(await uploader.locator(".fld.cpx-t-field").count(), 2);
+  await uploader.locator('input[type="password"]').fill("Authorization: Bearer pat_test");
+  await uploader.getByRole("button", { name: /Сохранить ключ|Save key/ }).click();
+  await uploader.getByRole("button", { name: /Удалить ключ|Remove key/ }).waitFor();
+  assert.equal(await uploader.locator('input[type="password"]').inputValue(), "pat_test");
   await worker.evaluate(() => {
-    const create = chrome.windows.create.bind(chrome.windows);
-    chrome.windows.create = async (options) => {
-      if (options.type !== "popup") throw new Error("Expected verification popup");
-      const popup = await create({ ...options, url: "about:blank" });
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      await chrome.tabs.update(popup.tabs[0].id, { url: options.url });
-      return popup;
-    };
     const fetcher = globalThis.fetch;
     globalThis.fetch = (url, init) => {
-      if (url !== "https://i.ruina.team/api/v1/compat/upload") return fetcher(url, init);
-      if (init.headers.Authorization !== "Bearer pat_ember" || init.body.get("file").size !== 3)
+      if (url !== "https://i.ruina.team/api/v1/compat/upload?preview=1") return fetcher(url, init);
+      if (init.headers.Authorization !== "Bearer pat_test" || init.body.get("file").size !== 3)
         throw new Error("Bad upload");
-      return Promise.resolve(Response.json({ url: "https://i.ruina.team/quick.png" }, { status: 201 }));
+      return Promise.resolve(Response.json({ postUrl: "https://i.ruina.team/quick" }, { status: 201 }));
     };
-  });
-  await worker.evaluate(routeNewTabs);
-  await page.evaluate(routeNewTabs);
-  let signedIn = false;
-  let received = 0;
-  let revoked = false;
-  let replaced = false;
-  await context.route("https://i.ruina.team/**", async (route) => {
-    const url = new URL(route.request().url());
-    if (url.pathname === "/auth/twitch") {
-      signedIn = true;
-      return route.fulfill({
-        contentType: "text/html",
-        body: `<script>location.replace(${JSON.stringify(url.searchParams.get("return_to"))})</script>`,
-      });
-    }
-    if (url.pathname === "/api/v1/me")
-      return route.fulfill(signedIn ? { json: { id: "test-account", login: "viewer" } } : { status: 401 });
-    if (url.pathname === "/api/v1/me/keys") {
-      assert.equal(route.request().headers()["x-csrf-token"], "test");
-      assert.deepEqual(route.request().postDataJSON(), { name: "Ember", scopes: ["upload"], expiresInDays: null });
-      return route.fulfill({ json: { key: { id: "ember-key" }, secret: "pat_ember" } });
-    }
-    if (url.pathname === "/api/v1/me/keys/old-key" && route.request().method() === "DELETE") {
-      replaced = true;
-      return route.fulfill({ status: 204 });
-    }
-    if (url.pathname === "/api/v1/me/keys/ember-key" && route.request().method() === "DELETE") {
-      revoked = true;
-      return route.fulfill({ status: 204 });
-    }
-    if (url.pathname === "/auth/logout" && route.request().headers()["x-csrf-token"] === "test") {
-      signedIn = false;
-      return route.fulfill({ status: 204 });
-    }
-    if (url.pathname === "/received") {
-      received++;
-      return route.fulfill({ status: 204 });
-    }
-    if (url.pathname !== "/") return route.abort();
-    return route.fulfill({
-      contentType: "text/html",
-      body: `<main><form>
-      <input id="files" type="file" ${signedIn ? "multiple" : ""}>
-      ${signedIn ? '<select><option value="unlisted">Unlisted</option></select>' : ""}
-      <button type="submit" disabled>Upload</button></form></main>
-      <script>
-      document.cookie = 'csrf=test; path=/';
-      const form=document.querySelector('form');
-      files.onchange=()=>{ if (files.files[0].size===3) setTimeout(()=>form.querySelector('button').disabled=false,100) };
-      form.onsubmit=async e=>{
-        e.preventDefault();
-        await fetch('/received');
-        document.querySelector('main').innerHTML='<input id="share-url" value="https://i.ruina.team/abcde"><details><ul><li><input readonly value="https://i.ruina.team/abcde.png"></li></ul></details>';
-      };
-      </script>`,
-    });
   });
   const chat = await context.newPage();
   await chat.route("https://www.twitch.tv/test-uploads", (route) =>
@@ -153,58 +80,14 @@ try {
       });
       return entry.result;
     });
-  assert.deepEqual(await sendUpload(), { ok: true, url: "https://i.ruina.team/abcde.png" });
-  await page.evaluate(() =>
-    chrome.storage.local.set({
-      uploaders: {
-        active: "ruina",
-        custom: [],
-        ruinaToken: "",
-        ruinaMode: "twitch",
-        ruinaAccount: { id: "test-account", login: "viewer", keyId: "old-key", token: "pat_old" },
-      },
-    }),
-  );
-  const migration = uploader.getByText(/временный ключ|current key is temporary/);
-  await migration.waitFor();
-  await uploader.getByRole("button", { name: /Повторить вход через Twitch|Sign in again via Twitch/ }).click();
-  await migration.waitFor({ state: "detached" });
-  assert.equal(replaced, true);
-  await page.waitForFunction(() => document.querySelector("#ruina-mode").value === "twitch");
-  await uploader.getByText(/· viewer/).waitFor();
-  assert.equal(
-    await page.evaluate(async () => (await chrome.storage.local.get("uploaders")).uploaders.ruinaAccount.expiresAt),
-    null,
-  );
   let opened = 0;
   const countPages = () => opened++;
   context.on("page", countPages);
-  assert.deepEqual(await sendUpload(), { ok: true, url: "https://i.ruina.team/quick.png" });
+  assert.deepEqual(await sendUpload(), { ok: true, url: "https://i.ruina.team/quick" });
   context.off("page", countPages);
   assert.equal(opened, 0);
-  await mode.selectOption("anonymous");
-  await page.waitForFunction(() =>
-    chrome.storage.local.get("uploaders").then(({ uploaders }) => uploaders.ruinaMode === "anonymous"),
-  );
-  assert.equal((await sendUpload()).ok, false);
-  assert.equal(received, 1);
-  page.once("dialog", (dialog) => dialog.accept());
-  await uploader.getByRole("button", { name: /Выйти из Ruina|Sign out of Ruina/ }).click();
-  await uploader.getByText(/· viewer/).waitFor({ state: "detached" });
-  assert.equal(
-    await page.evaluate(async () => (await chrome.storage.local.get("uploaders")).uploaders.ruinaAccount),
-    null,
-  );
-  assert.equal(signedIn, false);
-  assert.equal(revoked, true);
   await chat.close();
   await page.locator('label[for="s-chat-twir"]').click();
-  await mode.selectOption("token");
-  await uploader.locator('input[type="password"]').fill("pat_test");
-  await uploader.getByRole("button", { name: /Сохранить токен|Save token/ }).click();
-  await page.waitForFunction(() =>
-    chrome.storage.local.get("uploaders").then(({ uploaders }) => uploaders?.ruinaToken === "pat_test"),
-  );
   await uploader.getByRole("button", { name: /Добавить сервис|Add service/ }).click();
   await uploader.getByLabel(/Название|Name/).fill("Example");
   // Use an already granted host to avoid requesting real browser permissions.

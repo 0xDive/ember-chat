@@ -210,8 +210,22 @@ export function createNotice(
             );
           });
         } else bindImageViewer(preview, image);
-        image.addEventListener("error", () => preview.remove(), { once: true });
-        image.src = imageUrl;
+        // A Chatterino postUrl can point to an HTML page or a file still processing.
+        // Use the local image for the editor until the public link is ready.
+        if (file && new URL(imageUrl).hostname === "i.ruina.team") {
+          const source = URL.createObjectURL(file);
+          const release = () => URL.revokeObjectURL(source);
+          image.loading = "eager";
+          image.addEventListener("load", release, { once: true });
+          image.addEventListener("error", () => {
+            release();
+            image.src = imageUrl;
+          }, { once: true });
+          image.src = source;
+        } else {
+          image.addEventListener("error", () => preview.remove(), { once: true });
+          image.src = imageUrl;
+        }
         preview.append(image);
         upload.append(preview);
       }
