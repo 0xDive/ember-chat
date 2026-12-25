@@ -816,7 +816,7 @@ export default function installPages(CPX) {
       return { tail: button };
     });
 
-    CPX.pages.groupBlock("twir", () => uploaderSettings(el, CPX.i18n.lang === "ru", twirAccount));
+    CPX.pages.groupBlock("twir", () => uploaderSettings(el, CPX.i18n.lang === "ru", twirAccount, fld, icon));
     function twirAccount() {
       const ru = CPX.i18n.lang === "ru";
       const button = el("button", { type: "button", class: "btn" });

@@ -110,7 +110,7 @@ test("Firefox OAuth redirect matches the published registration instructions", (
   );
 });
 
-test("Ruina token mode uses authenticated compat uploads and uses the public link for processing files", async () => {
+test("Ruina uses the Chatterino endpoint and postUrl for ready and processing uploads", async () => {
   const { uploadFile } = viewer("upload");
   const { defaults } = viewer("uploaders");
   const file = new File(["abc"], "p.png", { type: "image/png" });
@@ -119,7 +119,7 @@ test("Ruina token mode uses authenticated compat uploads and uses the public lin
     const url = await uploadFile(
       file,
       async (endpoint, init) => {
-        assert.equal(endpoint, "https://i.ruina.team/api/v1/compat/upload");
+        assert.equal(endpoint, "https://i.ruina.team/api/v1/compat/upload?preview=1");
         assert.equal(init.headers.Authorization, "Bearer pat_example");
         assert.equal(init.body.get("file").name, "p.png");
         assert.equal(init.redirect, "error");
@@ -129,7 +129,7 @@ test("Ruina token mode uses authenticated compat uploads and uses the public lin
       "twir-secret",
       { ...defaults, ruinaToken: "pat_example" },
     );
-    assert.equal(url, status === 201 ? "https://i.ruina.team/a.png" : "https://i.ruina.team/a");
+    assert.equal(url, "https://i.ruina.team/a");
   }
 });
 
@@ -187,35 +187,26 @@ test("Preview resolution keeps metadata from large pages and retries transient f
   assert.equal(calls, 2);
 });
 
-test("Ruina defaults to anonymous, preserves existing token mode and rejects non-public links", () => {
-  const { defaults, ruinaMode } = viewer("uploaders");
-  const { publicRuinaLink } = viewer("ruina");
-  assert.equal(ruinaMode(defaults), "anonymous");
-  assert.equal(ruinaMode({ ruinaToken: "pat_example" }), "token");
-  assert.equal(ruinaMode({ ruinaToken: "pat_example", ruinaMode: "anonymous" }), "anonymous");
-  assert.equal(publicRuinaLink("/k7Xm4.png"), "https://i.ruina.team/k7Xm4.png");
-  for (const link of ["https://example.com/k7Xm4", "/d/k7Xm4/delete", "/api/v1/me", "javascript:alert(1)", ""]) {
-    assert.throws(() => publicRuinaLink(link));
+test("Ruina accepts a Chatterino key or copied header and ignores obsolete Twitch credentials", () => {
+  const { defaults, selectedUploader } = viewer("uploaders");
+  assert.throws(() => selectedUploader({ ...defaults, ruinaAccount: { token: "pat_old" } }), /Chatterino/);
+  for (const raw of ["pat_sample", "Bearer pat_sample", "Authorization: Bearer pat_sample"]) {
+    assert.equal(selectedUploader({ ...defaults, ruinaToken: raw }).value, "Bearer pat_sample");
   }
 });
 
-test("Ruina Twitch mode never falls back to a manually supplied key", async () => {
+test("Ruina distinguishes rejected keys from connection errors", async () => {
   const { uploadFile } = viewer("upload");
-  const file = new File(["abc"], "p.png", { type: "image/png" });
-  const config = { active: "ruina", ruinaMode: "twitch", ruinaToken: "pat_manual", ruinaAccount: { id: "old" } };
-  await assert.rejects(uploadFile(file, assert.fail, 5000, undefined, config), /Twitch/);
-  config.ruinaAccount.token = "pat_ember";
+  const file = new File(["abc"], "a.png", { type: "image/png" });
+  const upload = (fetcher) => uploadFile(file, fetcher, 5000, undefined, { active: "ruina", ruinaToken: "pat_test" });
   await assert.rejects(
-    uploadFile(
-      file,
-      async (_, init) => {
-        assert.equal(init.headers.Authorization, "Bearer pat_ember");
-        return new Response(null, { status: 401 });
-      },
-      5000,
-      undefined,
-      config,
-    ),
-    /Twitch/,
+    upload(async () => new Response(null, { status: 401 })),
+    /Chatterino/,
+  );
+  await assert.rejects(
+    upload(async () => {
+      throw new TypeError("NetworkError");
+    }),
+    /i.ruina.team/,
   );
 });

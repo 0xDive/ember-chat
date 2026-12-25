@@ -77,15 +77,25 @@ export async function uploadFile(
     if (error instanceof Error && ["TimeoutError", "AbortError"].includes(error.name)) {
       throw new Error(`${profile.name} did not respond within ${timeoutMs / 1_000} seconds. Please try again.`);
     }
+    if (profile.id === "ruina")
+      throw new Error(
+        localize(
+          "Could not reach i.ruina.team. Check site permissions and network filters.",
+          "Не удалось связаться с i.ruina.team. Проверьте доступ расширения к сайту и сетевые фильтры.",
+        ),
+      );
     throw new Error(
       `Could not connect to ${profile.name}. Check network and site permissions.\n${errorMessage(error)}`,
     );
   }
   if (!response.ok) {
-    if (profile.id === "ruina" && config.ruinaMode === "twitch" && [401, 403].includes(response.status))
+    if (profile.id === "ruina" && [401, 403].includes(response.status))
       throw new UploadHttpError(
         response.status,
-        localize("Sign in to Ruina through Twitch again.", "Повторите вход в Ruina через Twitch."),
+        localize(
+          "Ruina rejected the Chatterino key. Check upload access.",
+          "Ruina отклонила ключ Chatterino. Проверьте ключ и право загрузки.",
+        ),
       );
     if (profile.id !== "twir") {
       const hint = [401, 403].includes(response.status) ? " Check API token and permissions." : "";
@@ -111,7 +121,7 @@ export async function uploadFile(
     throw new Error(`${profile.name} returned invalid JSON.`);
   }
   if (profile.id === "twir") return parseUploadUrl(body);
-  const path = profile.id === "ruina" && response.status === 202 ? "postUrl" : profile.path;
+  const path = profile.path;
   for (const key of path ? path.split(".") : []) {
     if (!body || typeof body !== "object" || !Object.hasOwn(body, key))
       throw new Error(`Missing response field: ${path}`);
