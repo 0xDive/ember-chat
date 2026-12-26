@@ -1,6 +1,33 @@
 export default function commonSettingsChat(CPX) {
   CPX.defineSettings("chat", [
     {
+      key: "chat.foldCopies",
+      type: "bool",
+      def: false,
+      label: { ru: "Сворачивать копипасту", en: "Collapse repeated messages" },
+      hint: {
+        ru: "Нажмите на счётчик, чтобы показать повторы подряд",
+        en: "Click the counter to show consecutive repeats",
+      },
+    },
+    {
+      key: "chat.profiles",
+      type: "list",
+      def: [],
+      hidden: true,
+      reset: true,
+      label: { ru: "Профили каналов", en: "Channel profiles" },
+    },
+    {
+      key: "chat.people",
+      type: "list",
+      def: [],
+      hidden: true,
+      pageWritable: true,
+      maxBytes: 524288,
+      label: { ru: "Заметки и псевдонимы", en: "Notes and aliases" },
+    },
+    {
       key: "chat.previews",
       type: "bool",
       def: false,
@@ -61,14 +88,20 @@ export default function commonSettingsChat(CPX) {
       key: "chat.twir",
       type: "bool",
       def: false,
-      label: { ru: "Загрузка картинок из буфера", en: "Upload pasted images" },
+      label: { ru: "Вставка и перетаскивание картинок", en: "Paste and drop images" },
       caution: {
-        ru: "При вставке в чат файл сразу попадёт на выбранный сервис по публичной ссылке. Закрытие панели не удалит файл.",
-        en: "Pasting into chat uploads the file to the selected service immediately via a public link. Closing the panel does not delete it.",
+        ru: "Загруженное изображение доступно по публичной ссылке. Закрытие панели не удалит файл.",
+        en: "Anyone with the public link can view the image. Closing the panel does not delete it.",
       },
+    },
+    {
+      key: "chat.confirmUpload",
+      type: "bool",
+      def: true,
+      label: { ru: "Редактор перед загрузкой", en: "Review before uploading" },
       hint: {
-        ru: "Нажмите на загруженное изображение для обрезки, рисования или поворота.",
-        en: "Click the uploaded image to crop, draw or rotate.",
+        ru: "Если выключить, вставленные и перетащенные файлы сразу попадут на сервер.",
+        en: "If disabled, pasted and dropped files upload immediately.",
       },
     },
     {

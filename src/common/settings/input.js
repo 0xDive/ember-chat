@@ -1,6 +1,31 @@
 export default function commonSettingsInput(CPX) {
   CPX.defineSettings("input", [
     {
+      key: "input.drafts",
+      type: "bool",
+      def: true,
+      label: { ru: "Черновики по каналам", en: "Per-channel drafts" },
+      hint: { ru: "До закрытия или обновления вкладки", en: "Until you close or reload this tab" },
+    },
+    {
+      key: "input.layout",
+      type: "bool",
+      def: true,
+      label: { ru: "Искать смайлики в другой раскладке", en: "Search emotes in the other keyboard layout" },
+      hint: {
+        ru: "Русская и английская раскладки в меню и подсказках",
+        en: "Russian and English in the picker and suggestions",
+      },
+    },
+    {
+      key: "input.shortcuts",
+      type: "list",
+      def: [],
+      hidden: true,
+      reset: true,
+      label: { ru: "Горячие клавиши", en: "Shortcuts" },
+    },
+    {
       key: "input.emotes",
       type: "bool",
       def: true,

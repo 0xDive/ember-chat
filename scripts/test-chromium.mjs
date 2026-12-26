@@ -42,6 +42,25 @@ try {
   );
   await page.reload();
   await page.waitForFunction((value) => document.querySelector("#s-chat-width")?.value === value, changed);
+  assert.equal(await page.locator("#s-chat-confirmUpload").isChecked(), true);
+  const channel = page.locator(".personal-actions input");
+  await channel.fill("profiletest");
+  await channel.press("Enter");
+  const profile = page.locator(".personal-form .personal-form");
+  await profile.locator('input[type="range"]').first().press("ArrowRight");
+  await profile.locator("select").first().selectOption("20");
+  assert.equal(await profile.locator(".chat-sample").evaluate((el) => el.style.fontSize), "20px");
+  await profile.getByRole("button", { name: /^Сохранить$|^Save$/ }).click();
+  await page.getByText("#profiletest", { exact: true }).waitFor();
+  await page.reload();
+  await page.getByText("#profiletest", { exact: true }).click();
+  assert.equal(await profile.locator("select").first().inputValue(), "20");
+  await page.goto(base + manifest.options_ui.page + "#input");
+  const focusKey = page.getByRole("button", { name: /^Назначить$|^Assign$/ }).first();
+  await focusKey.click();
+  await page.keyboard.press("Control+Shift+KeyY");
+  await page.getByText("Ctrl+Shift+Y", { exact: true }).waitFor();
+  await page.goto(base + manifest.options_ui.page + "#chat");
   const service = page.locator("#upload-service");
   await page.waitForFunction(() => document.querySelector("#upload-service")?.value === "ruina");
   const uploader = page.locator(".uploaders").first();
@@ -222,6 +241,40 @@ try {
     return getComputedStyle(column).getPropertyValue("--cpx-cw").trim() === width + "px";
   }, changed);
   await page.evaluate(() => {
+    const input = document.createElement("div");
+    input.className = "chat-wysiwyg-input__editor";
+    input.contentEditable = "true";
+    document.body.append(input);
+  });
+  await page.keyboard.press("Control+Shift+KeyY");
+  await page.waitForFunction(() => document.activeElement.matches(".chat-wysiwyg-input__editor"));
+  await page.locator(".chat-wysiwyg-input__editor").evaluate((el) => el.remove());
+  await page.evaluate(() => history.pushState(null, "", "/profiletest"));
+  await page.waitForFunction(
+    (value) =>
+      getComputedStyle(document.querySelector(".channel-root__right-column")).getPropertyValue("--cpx-cw").trim() ===
+      value + "px",
+    Number(changed) + 10,
+  );
+  const settingsPage = await context.newPage();
+  await settingsPage.goto(base + manifest.options_ui.page + "#chat");
+  await settingsPage.evaluate(() =>
+    chrome.runtime.sendMessage({ cpxCall: 1, m: "settings.profileWidth", p: { login: "profiletest", width: 540 } }),
+  );
+  await page.waitForFunction(
+    () =>
+      getComputedStyle(document.querySelector(".channel-root__right-column")).getPropertyValue("--cpx-cw").trim() ===
+      "540px",
+  );
+  await settingsPage.close();
+  await page.evaluate(() => history.pushState(null, "", "/test"));
+  await page.waitForFunction(
+    (value) =>
+      getComputedStyle(document.querySelector(".channel-root__right-column")).getPropertyValue("--cpx-cw").trim() ===
+      value + "px",
+    changed,
+  );
+  await page.evaluate(() => {
     for (const login of ["ignored", "nightbot", "viewer"]) {
       const row = document.createElement("div");
       row.className = "cpx-msg";
@@ -279,10 +332,11 @@ try {
   });
   await page.addScriptTag({ content: bundle.outputFiles[0].text });
   await page.evaluate(() => {
-    let paste;
+    let paste, drop;
     const listen = document.addEventListener;
     document.addEventListener = function (type, fn, ...args) {
       if (type === "paste") paste = fn;
+      else if (type === "drop") drop = fn;
       else listen.call(this, type, fn, ...args);
     };
     window.uploads = [];
@@ -309,13 +363,61 @@ try {
       clipboardData: { items: [], files: [new File(["abc"], "sample.png", { type: "image/png" })] },
     };
     paste(event);
-    sync({ "chat.twir": true, "chat.twirInsert": true });
+    window.dropImage = async () => {
+      sync({ "general.lang": "ru", "chat.twir": true });
+      const canvas = document.createElement("canvas");
+      canvas.width = 320;
+      canvas.height = 160;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "white";
+      ctx.fillRect(0, 0, 160, 160);
+      ctx.fillStyle = "black";
+      ctx.fillRect(160, 0, 160, 160);
+      const blob = await new Promise((r) => canvas.toBlob(r));
+      drop({
+        type: "drop",
+        isTrusted: true,
+        composedPath: () => [container],
+        preventDefault() {},
+        stopImmediatePropagation() {},
+        dataTransfer: { items: [], files: [new File([blob], "drop.png", { type: "image/png" })] },
+      });
+    };
+    sync({ "chat.twir": true, "chat.twirInsert": true, "chat.confirmUpload": false });
     paste({ ...event, isTrusted: false });
     paste(event);
   });
   await page.waitForFunction(() => document.querySelector("#test-draft").value === "https://twir.app/u/test");
   assert.deepEqual(await page.evaluate(() => window.uploads), ["YWJj"]);
   assert.equal(await page.evaluate(() => window.__CPX__ === undefined && window.CPX === undefined), true);
+  const review = page.getByRole("dialog", { name: "Редактор изображений" });
+  await page.evaluate(() => window.dropImage());
+  await review.getByText(/Изменения видны только вам/).waitFor();
+  assert.equal(await page.evaluate(() => window.uploads.length), 1);
+  await page.keyboard.press("Escape");
+  await review.waitFor({ state: "detached" });
+  await page.evaluate(() => window.dropImage());
+  await review.getByText(/Изменения видны только вам/).waitFor();
+  const surface = review.locator("canvas");
+  const drag = async (tool) => {
+    await review.getByText(tool, { exact: true }).click();
+    const box = await surface.boundingBox();
+    await page.mouse.move(box.x + 85, box.y + 40);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 245, box.y + 120, { steps: 4 });
+    await page.mouse.up();
+  };
+  await drag("Размытие");
+  const pixel = await surface.evaluate((c) => c.getContext("2d").getImageData(160, 80, 1, 1).data[0]);
+  assert.ok(pixel > 0 && pixel < 255);
+  await drag("Стрелка");
+  await review.getByText("Текст", { exact: true }).click();
+  await review.getByPlaceholder("Введите текст").fill("Привет");
+  await surface.click({ position: { x: 10, y: 15 } });
+  assert.equal(await page.evaluate(() => window.uploads.length), 1);
+  await review.getByText("Загрузить результат").click();
+  await review.waitFor({ state: "detached" });
+  assert.equal(await page.evaluate(() => window.uploads.length), 2);
   const editorBundle = buildSync({
     stdin: {
       contents:

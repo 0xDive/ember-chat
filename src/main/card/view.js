@@ -512,9 +512,11 @@ export default function mainCardView(CPX) {
     function setNames() {
       const dn = S.displayName || S.login;
       const same = dn.toLowerCase() === S.login;
-      nameEl.textContent = same ? dn : S.login;
-      name2.hidden = same;
-      name2.textContent = same ? "" : dn;
+      const person = CPX.people.find(S);
+      nameEl.textContent = person?.alias || (same ? dn : S.login);
+      nameEl.style.color = person?.color || "";
+      name2.hidden = same && !person?.alias;
+      name2.textContent = person?.alias ? "@" + S.login : same ? "" : dn;
       fitName();
     }
 
@@ -1095,6 +1097,7 @@ export default function mainCardView(CPX) {
         );
       }
 
+      if (S.id) items.push({ label: CPX.people.title(), onClick: () => CPX.people.edit(S) });
       if (!self && CPX.mentions && (S.id || S.login)) {
         const mu = { id: S.id, login: S.login };
         const muted = CPX.mentions.muted(mu);
@@ -1329,7 +1332,7 @@ export default function mainCardView(CPX) {
       }),
     );
     const offChat = CPX.chat.on("change", () => !S.closed && syncModPanel());
-    S.offs.push(offChat);
+    S.offs.push(offChat, CPX.settings.on("chat.people", setNames));
     if (CPX.mod && typeof CPX.mod.on === "function") {
       S.offs.push(CPX.mod.on("mode", () => !S.closed && syncModPanel()));
 

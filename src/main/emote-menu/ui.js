@@ -341,6 +341,11 @@ export default function mainEmoteMenuUi(CPX) {
 
     S.root.addEventListener("mousedown", (e) => {
       const x = e.target;
+      // The popover also prevents mousedown to keep focus, which would cancel native dragging.
+      if (e.button === 0 && x.closest?.('.cpx-emm-cell[draggable="true"]')) {
+        e.stopPropagation();
+        return;
+      }
       if (
         !(x instanceof Element) ||
         !x.closest("input, textarea, select, [contenteditable='true'], [contenteditable='']")
@@ -382,6 +387,27 @@ export default function mainEmoteMenuUi(CPX) {
       sc.addEventListener("mouseover", (e) => onCellOver(e, g));
       sc.addEventListener("mouseleave", () => setHover(null));
     }
+    let dragged = "";
+    const itemKey = (e) => mine.grid.flat[mine.grid.indexOf(e.target)]?.it.k;
+    S.scroll.addEventListener("dragstart", (e) => {
+      if (!e.target.closest(".cpx-emm-cell")?.draggable) return;
+      dragged = itemKey(e);
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("application/x-ember-favorite", dragged);
+    });
+    S.scroll.addEventListener("dragover", (e) => {
+      if (dragged && itemKey(e)) e.preventDefault();
+    });
+    S.scroll.addEventListener("dragend", () => {
+      dragged = "";
+    });
+    S.scroll.addEventListener("drop", (e) => {
+      if (!dragged || !itemKey(e)) return;
+      e.preventDefault();
+      EM.moveFavorite(dragged, itemKey(e));
+      dragged = "";
+      refresh(true);
+    });
     S.root.addEventListener("keydown", onKey);
     S.ro = new ResizeObserver(
       CPX.guard("emote-menu:resize", () => {
@@ -619,8 +645,8 @@ export default function mainEmoteMenuUi(CPX) {
     S.hover = null;
     S.grid.reset();
     if (q || S.mdl.q) {
-      S.mdl = emoteModel();
-      S.sig = sigOf(S.mdl);
+      S.mdl.q = q.trim();
+      S.mdl.results = EM.search(S.mdl.all, q);
     }
     S.grid.set(gridSections(S.mdl));
     if (!q) {
@@ -906,6 +932,7 @@ export default function mainEmoteMenuUi(CPX) {
   }
 
   function describeEmote(b, it) {
+    b.draggable = EM.isFav(it) && S.pack.startsWith("fav") && !S.q.emotes;
     b.setAttribute("aria-label", it.n + " · " + itemLabel(it));
     if (it.conflict) b.dataset.cpxTip = t("emm.conflict", { p: it.conflict });
     else if (it.zw) b.dataset.cpxTip = t("emm.zw");
@@ -1070,7 +1097,7 @@ export default function mainEmoteMenuUi(CPX) {
                 })
               : null;
           const fallback = () =>
-            n.id.startsWith("tw:o:")
+            n.folder || n.id.startsWith("tw:o:")
               ? el("span", {
                   class: "cpx-emm-side__initial",
                   text: Array.from(n.tip).slice(0, 2).join("").toUpperCase(),
@@ -1305,9 +1332,60 @@ export default function mainEmoteMenuUi(CPX) {
     itemMenu(g.flat[i].it, e);
   }
 
+  function editFolder(it) {
+    // Popovers are layered above modals. A detached picker is already below them.
+    if (!S.win) close("folder");
+    const ru = CPX.i18n.lang === "ru";
+    const rows = EM.favList();
+    const field = CPX.ui.input({
+      label: ru ? "Папка избранного" : "Favorite folder",
+      value: rows.find((r) => r.k === it.k)?.folder,
+      maxLength: 32,
+      clearable: true,
+    });
+    const input = field.querySelector("input");
+    const names = Array.from(new Set(rows.map((r) => r.folder).filter(Boolean)));
+    const choices = el(
+      "div",
+      { style: { display: "flex", gap: "6px", flexWrap: "wrap" } },
+      names.map((name) =>
+        CPX.ui.button({
+          label: name,
+          kind: "ghost",
+          onClick: () => {
+            input.value = name;
+          },
+        }),
+      ),
+    );
+    CPX.ui.modal({
+      title: it.n,
+      width: 360,
+      className: "cpx-card-warn",
+      body: [
+        field,
+        choices,
+        el("span", {
+          text: ru ? "Пустое название убирает смайлик из папки." : "Leave blank to remove from the folder.",
+        }),
+      ],
+      buttons: [
+        { label: t("ui.cancel"), kind: "ghost" },
+        {
+          label: ru ? "Сохранить" : "Save",
+          kind: "primary",
+          onClick: () => {
+            EM.setFolder(it.k, input.value);
+            refresh(true);
+          },
+        },
+      ],
+    });
+  }
   function itemMenu(it, e, anchor) {
     const fav = EM.isFav(it);
     const items = [{ id: "fav", label: t(fav ? "emm.fav.remove" : "emm.fav.add"), icon: "emmStar" }];
+    if (fav) items.push({ id: "folder", label: CPX.i18n.lang === "ru" ? "Папка избранного…" : "Favorite folder…" });
     if (fxOn()) items.push({ id: "fx", label: t("emm.menu.fx"), icon: "emmSparkle" });
     if (!stays()) items.push("-", { id: "keep", label: t("emm.menu.insert"), icon: "plus" });
     CPX.ui.menu({
@@ -1320,6 +1398,7 @@ export default function mainEmoteMenuUi(CPX) {
       onSelect: (x) => {
         if (!S) return;
         if (x.id === "fav") toggleFav(it);
+        else if (x.id === "folder") editFolder(it);
         else if (x.id === "fx") setView("item", it, { kb: !(e && e.clientX) });
         else if (x.id === "keep") {
           insertItem(it, true);
@@ -1683,6 +1762,26 @@ export default function mainEmoteMenuUi(CPX) {
     "emote-menu",
     () => {
       addIcons();
+      window.addEventListener(
+        "click",
+        (event) => {
+          if (!event.altKey || !event.isTrusted || !menuOn()) return;
+          const wrap = event.target.closest?.(".cpx-em,[data-cpx-emote]");
+          if (!wrap) return;
+          const token = wrap.__cpxEmote;
+          const p = token?.provider || "twitch",
+            id = token?.id || wrap.dataset.cpxEmote,
+            n = token?.name || wrap.dataset.cpxEmoteName;
+          if (!id || !n || !/^(7tv|bttv|ffz|twitch)$/.test(p)) return;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          const on = EM.toggleFav({ p, tid: id, n });
+          CPX.ui.toast(
+            t(on === null ? "emm.fav.full" : on ? "emm.fav.added" : "emm.fav.removed", { name: n, n: EM.FAV_MAX }),
+          );
+        },
+        true,
+      );
 
       window.addEventListener("click", CPX.guard("emote-menu:native", onNativeClick), true);
       window.addEventListener("pointerover", CPX.guard("emote-menu:nativeTip", onNativeOver), true);
@@ -1702,7 +1801,8 @@ export default function mainEmoteMenuUi(CPX) {
           renderTabs();
           updateFoot();
         }
-        if (Object.keys(ch).some((k) => k.startsWith("emotes.")) || "input.menuFav" in ch) refreshSoon();
+        if (Object.keys(ch).some((k) => k.startsWith("emotes.")) || "input.menuFav" in ch || "input.layout" in ch)
+          refreshSoon();
         if ("input.emojiTone" in ch && S.view === "emoji") {
           renderTone();
           S.egrid.relayout({ anchor: true });

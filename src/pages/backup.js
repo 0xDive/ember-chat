@@ -3,6 +3,7 @@ export default function pagesBackup(CPX) {
   const t = CPX.t;
   const MAX_BYTES = 1024 * 1024;
   const NO_EXPORT = new Set([
+    "chat.people",
     "general.consent",
     "card.otherRoles",
     "chat.mentionSoundFile",

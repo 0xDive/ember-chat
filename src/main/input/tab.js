@@ -1,3 +1,4 @@
+import { swapLayout } from "../../common/personalization.js";
 export default function mainInputTab(CPX) {
   const log = CPX.log("input:tab");
   const MIN = 2;
@@ -29,7 +30,9 @@ export default function mainInputTab(CPX) {
     const out = [];
     const seen = new Set();
     if (word.charAt(0) !== "@" && word.length >= MIN && CPX.input._tabEmotes) {
-      for (const e of CPX.input._tabEmotes(word)) {
+      let matches = CPX.input._tabEmotes(word);
+      if (!matches.length && CPX.settings.get("input.layout")) matches = CPX.input._tabEmotes(swapLayout(word));
+      for (const e of matches) {
         seen.add(e.token.toLowerCase());
         out.push(e);
       }

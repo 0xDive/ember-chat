@@ -1,3 +1,4 @@
+import { swapLayout } from "../../common/personalization.js";
 export default function mainInputEmotes(CPX) {
   const log = CPX.log("input:emotes");
   const PREFIX = "__CPX__";
@@ -194,7 +195,15 @@ export default function mainInputEmotes(CPX) {
   function getMatches(orig, word, tab, ...rest) {
     const args = [tab, ...rest];
     if (!on() || typeof word !== "string") return orig.call(this, word, ...args);
-    if (word.charAt(0) === ":") return finish(nativeWith(this, orig, word, args), word.slice(1));
+    if (word.charAt(0) === ":") {
+      const query = word.slice(1);
+      const direct = nativeWith(this, orig, word, args);
+      if (direct?.length || !query || !CPX.settings.get("input.layout")) return finish(direct, query);
+      const other = swapLayout(query);
+      const hits = nativeWith(this, orig, ":" + other, args);
+      if (Array.isArray(hits)) for (const hit of hits) hit.current = word;
+      return finish(hits, other);
+    }
     if (!tab) return orig.call(this, word, ...args);
 
     if (!tabOn() || word.length < 2 || word.charAt(0) === "@") return null;

@@ -30,6 +30,7 @@ import mainSettingsPanel from "../main/settings/panel.js";
 import mainUi from "../main/ui.js";
 import mainUiForms from "../main/ui/forms.js";
 import mainUiWindows from "../main/ui/windows.js";
+import installWorkspace from "../main/input/workspace.js";
 import mainStart from "../main/start.js";
 
 import createRuntime from "./runtime.js";
@@ -67,4 +68,5 @@ mainSettingsPanel(CPX);
 mainUi(CPX);
 mainUiForms(CPX);
 mainUiWindows(CPX);
+installWorkspace(CPX);
 mainStart(CPX);

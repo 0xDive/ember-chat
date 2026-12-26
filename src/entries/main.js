@@ -56,6 +56,7 @@ import mainUpdateNotice from "../main/update-notice.js";
 import mainSettingsPanel from "../main/settings/panel.js";
 import mainUi from "../main/ui.js";
 import installUi from "../main/ui/index.js";
+import installWorkspace from "../main/input/workspace.js";
 import mainStart from "../main/start.js";
 
 import createRuntime from "./runtime.js";
@@ -119,6 +120,7 @@ function start() {
   mainSettingsPanel(CPX);
   mainUi(CPX);
   installUi(CPX);
+  installWorkspace(CPX);
   mainStart(CPX);
 }
 start();
