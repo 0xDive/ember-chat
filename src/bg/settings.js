@@ -147,6 +147,7 @@ export default function bgSettings(CPX) {
 
     async function commit(changes, fromPage, reset) {
       await load();
+      if (typeof changes === "function") changes = changes(values);
       const next = { ...values };
       const applied = {};
       for (const k in changes || {}) {
@@ -183,6 +184,24 @@ export default function bgSettings(CPX) {
       page: true,
     });
     CPX.router.handle("settings.set", (p, ctx) => apply(kickOnly(p.changes, ctx), ctx.from === "page"), { page: true });
+    // A drag may update a saved width but must never grant the page write access to entire profiles.
+    CPX.router.handle(
+      "settings.profileWidth",
+      ({ login, width }) => {
+        if (typeof login !== "string" || !/^[a-z0-9_]{1,25}$/.test(login) || !Number.isFinite(width)) return {};
+        return apply(
+          (current) => ({
+            "chat.profiles": current["chat.profiles"].map((row) =>
+              row?.login === login && row.values && Object.hasOwn(row.values, "chat.width")
+                ? { ...row, values: { ...row.values, "chat.width": CPX.settingsCoerce("chat.width", width) } }
+                : row,
+            ),
+          }),
+          false,
+        );
+      },
+      { page: true },
+    );
     CPX.router.handle("settings.reset", async (p) => {
       await load();
       const defs = CPX.settingsDefaults();

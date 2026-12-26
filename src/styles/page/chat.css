@@ -654,3 +654,21 @@ html.cpx-fs .cpx-chat__lines > * {
   -webkit-line-clamp: 3;
   overflow: hidden;
 }
+
+.cpx-line.cpx-copy-hidden {
+  display: none !important;
+}
+.cpx-own .cpx-copy-count {
+  margin-inline-start: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9em;
+  font-weight: 600;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  cursor: pointer;
+}
+.cpx-own .cpx-copy-count:hover {
+  text-decoration: underline;
+}

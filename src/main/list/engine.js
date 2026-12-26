@@ -1,5 +1,21 @@
+import { createCopies } from "./copies.js";
 export default function mainListEngine(CPX) {
   const K = CPX.listKit;
+  const copies = createCopies(CPX);
+  const folding = () => CPX.settings.get("chat.foldCopies");
+  let pendingFold = false;
+  function regroup() {
+    if (pendingFold || !folding()) return;
+    pendingFold = true;
+    queueMicrotask(() => {
+      pendingFold = false;
+      copies.rebuild(E.box);
+    });
+  }
+  CPX.settings.on("chat.foldCopies", () => {
+    copies.rebuild(E.box);
+    if (E.box && !E.paused) toBottom();
+  });
   const log = K.log;
   const GLIDE_MS = [0, 110, 160, 210, 260, 320, 390, 470, 560, 680, 800];
   const HOVER_SECONDS = 5;
@@ -245,6 +261,7 @@ export default function mainListEngine(CPX) {
     while (n && n._cpxRec && n._cpxRec.seq > rec.seq) n = n.previousElementSibling;
     E.box.insertBefore(rec.el, n ? n.nextSibling : E.box.firstChild);
     restripe(rec.el);
+    regroup();
   }
 
   const striped = (el) => !!el._cpxRec && !el.classList.contains("cpx-gone");
@@ -434,6 +451,7 @@ export default function mainListEngine(CPX) {
     r.setEndAfter(last);
     r.deleteContents();
     E.stats.trimmed += extra;
+    if (folding()) copies.rebuild(E.box);
   }
 
   function insert() {
@@ -444,7 +462,8 @@ export default function mainListEngine(CPX) {
     E.late = [];
 
     let ref = E.box.lastElementChild;
-    while (ref && ref.classList.contains("cpx-gone")) ref = ref.previousElementSibling;
+    while (ref && (ref.classList.contains("cpx-gone") || ref.classList.contains("cpx-copy-hidden")))
+      ref = ref.previousElementSibling;
     const before = ref ? ref.getBoundingClientRect().top : 0;
 
     const edge = lastDomSeq();
@@ -473,6 +492,7 @@ export default function mainListEngine(CPX) {
     E.stats.buildMs += tl - tb;
     E.stats.builtLines += fresh.length;
     E.box.appendChild(frag);
+    if (folding()) for (const row of fresh) copies.add(row);
     stripeTail(fresh[0]);
     noteArrivals(fresh.length);
     trim(true);
@@ -541,6 +561,7 @@ export default function mainListEngine(CPX) {
       n++;
     }
     E.stats.refreshed += n;
+    if (n && folding()) copies.rebuild(E.box);
     if (!E.paused) toBottom();
   }
   K.refresher = function (filter) {
@@ -573,6 +594,7 @@ export default function mainListEngine(CPX) {
     CPX.safely("list:delete", () => {
       const was = !!rec.el && rec.el.classList.contains("cpx-gone");
       K.markDeletedCtx(ctx, info);
+      regroup();
       syncGone(rec, was);
     });
   }
@@ -875,6 +897,7 @@ export default function mainListEngine(CPX) {
       const next = rec.el.parentNode === E.box ? rec.el.nextElementSibling : null;
       rec.el.remove();
       if (next) restripe(next);
+      regroup();
     }
     const i = E.late.indexOf(rec);
     if (i >= 0) E.late.splice(i, 1);
@@ -1004,6 +1027,7 @@ export default function mainListEngine(CPX) {
     }
     const old = E.box.firstElementChild;
     E.box.insertBefore(frag, old);
+    if (folding()) copies.rebuild(E.box);
     stripeUp(old ? old.previousElementSibling : E.box.lastElementChild);
     trim();
     if (!E.paused) toBottom();

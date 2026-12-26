@@ -6,8 +6,8 @@ export default function commonSettingsEmotemenu(CPX) {
       def: true,
       label: { ru: "Меню смайликов Ember", en: "Ember emote menu" },
       hint: {
-        ru: "Вместо окна Twitch. Окно Twitch — Shift+щелчок",
-        en: "Instead of the Twitch one. Twitch's — Shift+click",
+        ru: "Shift+щелчок открывает меню Twitch. Alt+щелчок по смайлику в чате меняет избранное. В избранном перетаскивайте смайлики или выберите папку правой кнопкой.",
+        en: "Shift+click opens Twitch’s picker. Alt+click an emote in chat to toggle favorites. Drag favorites to reorder or right-click to choose a folder.",
       },
     },
     {

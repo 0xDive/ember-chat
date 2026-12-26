@@ -534,3 +534,49 @@ body.options {
 .uploaders > .srow__hint {
   text-align: right;
 }
+
+.chat-sample {
+  width: 100%;
+  margin-inline: auto;
+  color: #efeff1;
+  background: #18181b;
+  padding: 8px;
+  border-radius: 10px;
+  overflow: hidden;
+  line-height: 1.45;
+}
+.chat-sample > div {
+  padding-inline: 10px;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+.personal-form:not([hidden]) {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.personal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.personal-actions:empty {
+  display: none;
+}
+.personal-actions input {
+  color: var(--cpx-ink);
+  background: transparent;
+  border: 1px solid var(--cpx-separator);
+  border-radius: 8px;
+  padding: 8px;
+  width: 13em;
+  max-width: 100%;
+}
+.personal-form .srow {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.personal-form .srow .btn:disabled {
+  opacity: 0.3;
+}

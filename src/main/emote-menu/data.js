@@ -1,3 +1,4 @@
+import { swapLayout } from "../../common/personalization.js";
 export default function mainEmoteMenuData(CPX) {
   CPX.emoteMenu = (() => {
     const log = CPX.log("emote-menu");
@@ -371,7 +372,7 @@ export default function mainEmoteMenuData(CPX) {
         const k = p + ":" + i;
         if (seen.has(k)) continue;
         seen.add(k);
-        out.push({ p, i, n, k });
+        out.push({ p, i, n, k, folder: typeof r.folder === "string" ? r.folder.trim().slice(0, 32) : "" });
         if (out.length >= max) break;
       }
       return out;
@@ -388,7 +389,9 @@ export default function mainEmoteMenuData(CPX) {
       return {
         list: () => readList(local || CPX.settings.get(key), max),
         put(list) {
-          local = list.slice(0, max).map((r) => ({ p: r.p, i: r.i, n: r.n }));
+          local = list
+            .slice(0, max)
+            .map((r) => ({ p: r.p, i: r.i, n: r.n, ...(r.folder ? { folder: r.folder } : {}) }));
           pending++;
           CPX.settings
             .set(key, local)
@@ -432,6 +435,46 @@ export default function mainEmoteMenuData(CPX) {
     CPX.settings.on(FAV_KEY, () => {
       favKeys = null;
     });
+
+    function moveFavorite(from, to) {
+      const rows = favList();
+      const a = rows.findIndex((r) => r.k === from),
+        b = rows.findIndex((r) => r.k === to);
+      if (a < 0 || b < 0 || a === b) return;
+      rows.splice(b, 0, rows.splice(a, 1)[0]);
+      favStore.put(rows);
+    }
+    function setFolder(key, name) {
+      const rows = favList();
+      const row = rows.find((r) => r.k === key);
+      if (!row) return;
+      row.folder = name.trim().slice(0, 32);
+      favStore.put(rows);
+    }
+    function search(all, query) {
+      const q = String(query || "")
+        .trim()
+        .slice(0, 100)
+        .toLowerCase();
+      if (!q) return null;
+      const alt = CPX.settings.get("input.layout") ? swapLayout(q) : "";
+      const buckets = Array.from({ length: 8 }, () => []);
+      const rank = (name, base, term) => {
+        const at = name.indexOf(term);
+        return name === term ? 0 : at === 0 ? 1 : at > 0 ? 2 : base?.includes(term) ? 3 : -1;
+      };
+      for (const it of all) {
+        const name = it.n.toLowerCase(),
+          base = it.base?.toLowerCase();
+        const r = rank(name, base, q);
+        if (r >= 0) buckets[r].push(it);
+        else if (alt && alt !== q) {
+          const other = rank(name, base, alt);
+          if (other >= 0) buckets[4 + other].push(it);
+        }
+      }
+      return buckets.flat();
+    }
 
     function sortItems(items) {
       const w = items.map((it, i) => ({ it, i, z: it.zw ? 0 : 1, w: size(it).w }));
@@ -584,26 +627,27 @@ export default function mainEmoteMenuData(CPX) {
         sections.unshift({ id: "recent", kind: "recent", nav: "recent", title: CPX.t("emm.g.recent"), items: rec });
         nav.unshift({ id: "recent", tip: CPX.t("emm.g.recent"), icon: "clock" });
       }
-      const fav = pick(favList());
+      const favorites = favList();
+      const fav = pick(favorites);
+      const folders = new Map();
+      for (const row of favorites) {
+        if (!row.folder) continue;
+        if (!folders.has(row.folder)) folders.set(row.folder, []);
+        folders.get(row.folder).push(row);
+      }
+      for (const [name, rows] of Array.from(folders).reverse()) {
+        const items = pick(rows);
+        if (!items.length) continue;
+        const id = "fav:" + name;
+        sections.unshift({ id, kind: "fav", nav: id, title: name, items });
+        nav.unshift({ id, tip: name, icon: "emmStar", folder: true });
+      }
       if (fav.length) {
-        sections.unshift({ id: "fav", kind: "fav", nav: "fav", title: CPX.t("emm.g.fav"), items: sortItems(fav) });
+        sections.unshift({ id: "fav", kind: "fav", nav: "fav", title: CPX.t("emm.g.fav"), items: fav });
         nav.unshift({ id: "fav", tip: CPX.t("emm.g.fav"), icon: "emmStar" });
       }
 
-      let results = null;
-      if (q) {
-        const lq = q.toLowerCase();
-        const hits = [];
-        all.forEach((it, i) => {
-          const ln = it.n.toLowerCase();
-          const at = ln.indexOf(lq);
-          let r = ln === lq ? 0 : at === 0 ? 1 : at > 0 ? 2 : -1;
-          if (r < 0 && it.base && it.base.toLowerCase().indexOf(lq) >= 0) r = 3;
-          if (r >= 0) hits.push({ it, r, i });
-        });
-        hits.sort((a, b) => a.r - b.r || a.i - b.i);
-        results = hits.map((h) => h.it);
-      }
+      const results = search(all, q);
       return { sections, nav, all, byKey, q, results, channelLoaded: !!c, globalLoaded: gLoaded, twitch: twSt.status };
     }
 
@@ -817,6 +861,10 @@ export default function mainEmoteMenuData(CPX) {
       pushRecent,
       isFav,
       toggleFav,
+      moveFavorite,
+      setFolder,
+      favList,
+      search,
       FAV_MAX,
       askSelf,
       selfId,

@@ -1,3 +1,4 @@
+import { personalizationBlocks } from "./personalization.js";
 import { uploaderSettings } from "./uploaders";
 export default function installPages(CPX) {
   CPX.i18n.add({
@@ -230,6 +231,8 @@ export default function installPages(CPX) {
         "set.desc.ui": "Убрать лишнее со страницы Twitch. Всё выключено, пока не включите",
         "set.desc.general": "Язык, вид, сброс и сведения о расширении",
         "set.sec.mentions": "Подсветка",
+        "set.sec.shortcuts": "Горячие клавиши",
+        "set.sec.profiles": "Профили каналов Twitch",
         "set.sec.twir": "Загрузка изображений",
         "set.sec.previews": "Предпросмотр ссылок",
         "set.sec.sizes": "Размеры",
@@ -315,6 +318,8 @@ export default function installPages(CPX) {
         "set.desc.ui": "Remove clutter from the Twitch page. All off until you turn it on",
         "set.desc.general": "Language, appearance, reset and about",
         "set.sec.mentions": "Highlights",
+        "set.sec.shortcuts": "Keyboard shortcuts",
+        "set.sec.profiles": "Twitch channel profiles",
         "set.sec.twir": "Image uploads",
         "set.sec.previews": "Link previews",
         "set.sec.sizes": "Sizes",
@@ -389,6 +394,7 @@ export default function installPages(CPX) {
               "chat.smooth",
               "chat.smoothAuto",
               "chat.stripes",
+              "chat.foldCopies",
               "chat.speed",
               "chat.maxLines",
               "chat.channelDelay",
@@ -411,8 +417,13 @@ export default function installPages(CPX) {
               "chat.previewDomains",
             ],
           },
-          { title: "set.sec.twir", keys: ["chat.twir", "chat.twirInsert"], block: "twir" },
-          { title: "set.sec.sizes", keys: ["chat.fontSize", "emotes.size", "chat.lineGap", "chat.emoteGap"] },
+          { title: "set.sec.twir", keys: ["chat.twir", "chat.confirmUpload", "chat.twirInsert"], block: "twir" },
+          { title: "set.sec.profiles", block: "profiles" },
+          {
+            title: "set.sec.sizes",
+            block: "sample",
+            keys: ["chat.fontSize", "emotes.size", "chat.lineGap", "chat.emoteGap"],
+          },
           { title: "set.sec.msgActions", keys: ["chat.nameRightClick", "chat.replyButton", "chat.copyButton"] },
           { title: "set.sec.mentions", keys: ["chat.firstMsg", "chat.firstMsgColor"] },
           {
@@ -471,11 +482,14 @@ export default function installPages(CPX) {
               "input.gifs",
               "input.emotes",
               "input.tab",
+              "input.layout",
+              "input.drafts",
               "input.history",
               "input.ctrlKeep",
               "input.allowRepeat",
             ],
           },
+          { title: "set.sec.shortcuts", block: "shortcuts" },
         ],
       },
       {
@@ -633,6 +647,7 @@ export default function installPages(CPX) {
       "chat.previewBots": "chat.previews",
       "chat.previewUsers": "chat.previews",
       "chat.previewDomains": "chat.previews",
+      "chat.confirmUpload": "chat.twir",
       "chat.twirInsert": "chat.twir",
       "chat.smooth": "chat.ownList",
       "chat.smoothAuto": "chat.ownList",
@@ -869,12 +884,16 @@ export default function installPages(CPX) {
 
     const fld = (kids, cls) => el("span", { class: "fld cpx-mz cpx-k1 cpx-t-field" + (cls ? " " + cls : "") }, kids);
 
-    function settingInput(d, values, lang) {
+    function settingInput(d, values, lang, local) {
       let saved = values[d.key];
       let revision = 0;
       const set = async (v) => {
         const request = ++revision;
         values[d.key] = v;
+        if (local) {
+          local(v);
+          return true;
+        }
         applyDeps();
         try {
           await CPX.ext.call("settings.set", { changes: { [d.key]: v } });
@@ -970,6 +989,8 @@ export default function installPages(CPX) {
         };
         r.addEventListener("input", () => {
           out.textContent = show(r.value);
+          if (local) local(Number(r.value));
+          else panels.sync({ [d.key]: Number(r.value) });
           mark(r.value);
         });
         r.addEventListener("change", () => set(Number(r.value)));
@@ -1054,7 +1075,9 @@ export default function installPages(CPX) {
     let live = new Map();
     let values = {};
 
+    const panels = personalizationBlocks(CPX, el, () => values, settingInput);
     function applyDeps() {
+      panels.sync();
       for (const [key, r] of live) {
         if (SHOW[key] && r.row) r.row.hidden = !SHOW[key](values);
         const dep = DEPS[key];
@@ -1276,6 +1299,8 @@ export default function installPages(CPX) {
         "button",
         "delete",
       ],
+      shortcuts: ["горячие клавиши", "shortcut", "hotkey"],
+      profiles: ["профиль", "профили", "profile"],
       mentionSound: ["звук", "звон", "стекл", "файл", "sound", "chime", "file"],
       mentionWords: ["слов", "фраз", "упомин", "ник", "word", "phrase", "mention", "nick"],
     };
@@ -1385,6 +1410,7 @@ export default function installPages(CPX) {
       if (narrowMq && narrowMq.addEventListener) narrowMq.addEventListener("change", syncNavTips);
 
       function draw() {
+        panels.reset();
         live = new Map();
         const cat = CATS.find((c) => c.id === current) || CATS[0];
         for (const [id, b] of btns) b.setAttribute("aria-selected", String(!query && id === cat.id));

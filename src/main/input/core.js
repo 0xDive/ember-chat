@@ -145,6 +145,7 @@ export default function mainInputCore(CPX) {
             if (typeof a.setCursorSelection === "function") a.setCursorSelection(at);
             else focus();
           });
+          ev.emit("edited", nv);
           return true;
         } catch (e) {
           CPX.report("input:insert", e);
@@ -191,6 +192,7 @@ export default function mainInputCore(CPX) {
           const cur = getText();
           const next = cur + (word ? pad(text, cur.slice(-1), "") : text);
           f.memoizedProps.setInputValue(next);
+          ev.emit("edited", next);
           if (typeof f.memoizedProps.onValueUpdate === "function") f.memoizedProps.onValueUpdate(next);
           focus();
           return true;
@@ -213,6 +215,7 @@ export default function mainInputCore(CPX) {
           a.resetDisplayState({ value: text }, () => {
             if (typeof a.setCursorSelection === "function") a.setCursorSelection(pos);
           });
+          ev.emit("edited", text);
           return true;
         } catch (e) {
           CPX.report("input:setText", e);
@@ -221,6 +224,7 @@ export default function mainInputCore(CPX) {
       if (a && typeof a.setValue === "function") {
         try {
           a.setValue(text);
+          ev.emit("edited", text);
           return true;
         } catch (e) {
           CPX.report("input:setText2", e);

@@ -226,6 +226,11 @@ export default function mainPaints(CPX) {
       CPX.paints.strip(el);
       restoreColor(el);
       if (!u || (!u.id && !u.login)) return;
+      const custom = CPX.people?.find(u)?.color;
+      if (custom) {
+        el.style.color = custom;
+        return;
+      }
       if (!paintsOn()) return;
       if (!u.id) return;
       const c = CPX.cosm.user(u.id, channelId);

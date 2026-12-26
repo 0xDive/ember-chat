@@ -444,17 +444,33 @@ test("emote tabs isolate providers and streamers, while search includes all sets
   api.emotes.global = () => global;
   const model = api.emoteMenu.model({ q: "same" });
   assert.equal(model.results.length, 6);
+  assert.equal(api.emoteMenu.model({ q: "ыфьу" }).results.length, 6);
+  const [first, second] = model.results;
+  let saved = [];
+  const baseGet = api.settings.get;
+  api.settings.get = (k) => (k === "input.menuFav" ? saved : baseGet(k));
+  api.settings.set = async (k, v) => {
+    if (k === "input.menuFav") saved = v;
+  };
+  api.emoteMenu.toggleFav(first);
+  api.emoteMenu.toggleFav(second);
+  api.emoteMenu.setFolder(second.k, "Любимые");
+  api.emoteMenu.moveFavorite(second.k, first.k);
+  const favorites = api.emoteMenu.model().sections;
+  assert.equal(favorites.find((s) => s.id === "fav").items[0].k, second.k);
+  assert.equal(favorites.find((s) => s.id === "fav:Любимые").items[0].k, second.k);
+  assert.equal(saved[0].folder, "Любимые");
   assert.equal(model.sections.find((s) => s.id === "tw:o:1").items.length, 3);
   assert.equal(model.sections.find((s) => s.id === "tw:o:2").items[0].n, "bobWave");
   inputSets = [inputSets[0], native("2", "bob", ["bobNew"])];
   assert.equal(api.emoteMenu.model({ q: "bobNew" }).results.length, 1);
-  let menu;
+  let menu, closedFor;
   api.ui.popover = ({ content }) => {
     menu = content;
     content.ownerDocument.body.append(content);
     for (const scroll of menu.querySelectorAll(".cpx-emm-scroll"))
       Object.defineProperty(scroll, "clientWidth", { value: 330 });
-    return { open: true };
+    return { open: true, close: (reason) => (closedFor = reason) };
   };
   api.emoteMenu.open();
   const select = (id) => menu.querySelector('[data-nav="' + id + '"]').click();
@@ -480,6 +496,18 @@ test("emote tabs isolate providers and streamers, while search includes all sets
   assert.ok(menu.querySelector(".cpx-emm-cell").dataset.cpxTip.includes("FFZ"));
   channel.stv.set("OtherCode", { ...channel.stv.get("Same"), n: "OtherCode" });
   assert.equal(api.emoteMenu.model({ q: "OtherCode" }).results.length, 1);
+  select("fav");
+  const cell = menu.querySelector(".cpx-emm-cell");
+  assert.ok(cell.draggable);
+  const mouse = (type) => new menu.ownerDocument.defaultView.MouseEvent(type, { bubbles: true, cancelable: true });
+  menu.parentElement.addEventListener("mousedown", (e) => e.preventDefault());
+  assert.equal(cell.dispatchEvent(mouse("mousedown")), true);
+  let modal;
+  api.ui.menu = ({ onSelect }) => onSelect({ id: "folder" });
+  api.ui.modal = (options) => (modal = options);
+  cell.dispatchEvent(mouse("contextmenu"));
+  assert.equal(closedFor, "folder");
+  assert.ok(modal.body[0].querySelector("input"));
 });
 
 test("anonymous Twitch picker exposes global emotes without private sets", (t) => {

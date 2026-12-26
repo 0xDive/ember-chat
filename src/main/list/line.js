@@ -371,20 +371,26 @@ export default function mainListLine(CPX) {
     const n = ctx.el.name;
     if (!n || !ctx.user) return;
     n.className = "cpx-name";
+    n.removeAttribute("title");
     n.removeAttribute("style");
     n.textContent = "";
     if (ctx._hidden && (!ctx._reveal || CPX.settings.get("chat.hideBlocked"))) {
       n.appendChild(K.span("cpx-name__hidden", K.twStr("User Hidden", "ChatLine", CPX.t("list.userHidden"))));
       return;
     }
-    const color = K.nameColor(ctx.user.color);
+    const personal = CPX.people?.find(ctx.user);
+    const color = personal?.color || K.nameColor(ctx.user.color);
+    if (personal?.alias) n.title = ctx.user.displayName + " (@" + ctx.user.login + ")";
     const u = ctx.msg.user || {};
 
     const intl = !!(u.isIntl && ctx.user.login && ctx.user.login !== String(ctx.user.displayName || "").toLowerCase());
     const loginOnly = intl && CPX.settings.get("chat.loginOnly");
-    const main = K.span("cpx-name__dn", loginOnly ? ctx.user.login : ctx.user.displayName || ctx.user.login);
+    const main = K.span(
+      "cpx-name__dn",
+      personal?.alias || (loginOnly ? ctx.user.login : ctx.user.displayName || ctx.user.login),
+    );
     n.appendChild(main);
-    if (intl && !loginOnly) n.appendChild(K.span("cpx-name__intl", " (" + ctx.user.login + ")"));
+    if (!personal?.alias && intl && !loginOnly) n.appendChild(K.span("cpx-name__intl", " (" + ctx.user.login + ")"));
     if (color) n.style.color = color;
     ctx.data.nameColor = color;
   };

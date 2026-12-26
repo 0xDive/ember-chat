@@ -32,7 +32,7 @@ export function openImageEditor(
   onClosed?: () => void,
 ): () => void {
   const owner = opener.ownerDocument;
-  if (!owner.body) return () => {};
+  if (!owner.body) throw new Error("Missing document body");
   activeEditors.get(owner)?.();
   const host = owner.createElement("div");
   host.setAttribute("data-imageuploader-editor", "");
@@ -104,9 +104,15 @@ export function openImageEditor(
   surface.className = "surface";
   surface.hidden = true;
   const canvas = owner.createElement("canvas");
-  canvas.setAttribute("aria-label", localize("Image canvas — drag to draw or select a crop", "Холст. Проведите мышью, чтобы рисовать или выделить область."));
+  canvas.setAttribute(
+    "aria-label",
+    localize(
+      "Image canvas — drag to draw or select a crop",
+      "Холст. Проведите мышью, чтобы рисовать или выделить область.",
+    ),
+  );
   const context = canvas.getContext("2d");
-  if (!context) return () => {};
+  if (!context) throw new Error("Canvas unavailable");
   const selection = owner.createElement("div");
   selection.className = "selection";
   selection.hidden = true;
@@ -123,15 +129,17 @@ export function openImageEditor(
   status.setAttribute("role", "status");
   status.textContent = localize("Loading image…", "Загрузка изображения…");
   const hint = owner.createElement("p");
-  hint.textContent =
-    localize("Drag to select a crop · Ctrl/Cmd+Z to undo · Esc to close · Upload creates a new public link", "Выделите область мышью · Ctrl/Cmd+Z — отменить · Esc — закрыть · Загрузка создаст новую публичную ссылку");
+  hint.textContent = localize(
+    "Drag to select a crop · Ctrl/Cmd+Z to undo · Esc to close · Upload creates a new public link",
+    "Выделите область мышью · Ctrl/Cmd+Z — отменить · Esc — закрыть · Загрузка создаст новую публичную ссылку",
+  );
   footer.append(status, hint);
   const controller = new AbortController();
   const { signal } = controller;
   let closed = false;
   let loaded = false;
   let uploading = false;
-  let tool: "crop" | "draw" = "crop";
+  let tool: "crop" | "draw" | "arrow" | "text" | "blur" = "crop";
   let crop: CropRect | undefined;
   let gesture: { id: number; start: Point; last: Point } | undefined;
   let original: HTMLCanvasElement | undefined;
@@ -180,7 +188,13 @@ export function openImageEditor(
     const element = owner.createElement("button");
     element.type = "button";
     element.textContent = label;
-    element.addEventListener("click", action, { signal });
+    element.addEventListener(
+      "click",
+      (event) => {
+        if (event.isTrusted) action();
+      },
+      { signal },
+    );
     return element;
   };
   const snapshot = () => {
@@ -188,15 +202,13 @@ export function openImageEditor(
     copy.width = canvas.width;
     copy.height = canvas.height;
     const ctx = copy.getContext("2d");
-    if (!ctx) throw new Error(localize("Could not create an image snapshot.", "Не удалось сохранить состояние изображения."));
+    if (!ctx)
+      throw new Error(localize("Could not create an image snapshot.", "Не удалось сохранить состояние изображения."));
     ctx.drawImage(canvas, 0, 0);
     return copy;
   };
   const trimHistory = () => {
-    let bytes = [...undo, ...redo].reduce(
-      (total, image) => total + image.width * image.height * 4,
-      0,
-    );
+    let bytes = [...undo, ...redo].reduce((total, image) => total + image.width * image.height * 4, 0);
     while (undo.length > 1 && (bytes > HISTORY_BYTES || undo.length > 12)) {
       const oldest = undo.shift()!;
       bytes -= oldest.width * oldest.height * 4;
@@ -214,12 +226,7 @@ export function openImageEditor(
   };
   const fit = () => {
     if (!loaded) return;
-    const scale = imageFitScale(
-      canvas.width,
-      canvas.height,
-      stage.clientWidth,
-      stage.clientHeight - 64,
-    );
+    const scale = imageFitScale(canvas.width, canvas.height, stage.clientWidth, stage.clientHeight - 64);
     surface.style.width = `${canvas.width * scale}px`;
     surface.style.height = `${canvas.height * scale}px`;
     if (crop && !cropActions.hidden) {
@@ -233,20 +240,26 @@ export function openImageEditor(
   };
   const update = () => {
     const disabled = !loaded || uploading || !!gesture;
-    for (const control of tools.querySelectorAll<HTMLButtonElement | HTMLInputElement>(
-      "button, input",
-    ))
+    for (const control of tools.querySelectorAll<HTMLButtonElement | HTMLInputElement>("button, input"))
       control.disabled = disabled;
     undoButton.disabled = disabled || !undo.length;
     redoButton.disabled = disabled || !redo.length;
     applyCrop.disabled = disabled || !crop || crop.width < 1 || crop.height < 1;
     cancelCrop.disabled = disabled;
     cropActions.hidden = disabled || !crop || crop.width < 1 || crop.height < 1;
+    closeButton.disabled = uploading;
     save.disabled = disabled;
-    save.textContent = uploading ? localize("Uploading…", "Загрузка…") : localize("Upload edited image", "Загрузить результат");
+    save.textContent = uploading
+      ? localize("Uploading…", "Загрузка…")
+      : localize("Upload edited image", "Загрузить результат");
     cropButton.setAttribute("aria-pressed", String(tool === "crop"));
     drawButton.setAttribute("aria-pressed", String(tool === "draw"));
-    color.disabled = thickness.disabled = disabled || tool !== "draw";
+    arrowButton.setAttribute("aria-pressed", String(tool === "arrow"));
+    blurButton.setAttribute("aria-pressed", String(tool === "blur"));
+    textButton.setAttribute("aria-pressed", String(tool === "text"));
+    caption.hidden = tool !== "text";
+    color.disabled = disabled || tool === "crop" || tool === "blur";
+    thickness.disabled = disabled || tool === "crop";
     selection.hidden = !crop;
     if (crop) {
       selection.style.left = `${(crop.x / canvas.width) * 100}%`;
@@ -262,17 +275,47 @@ export function openImageEditor(
     context.drawImage(image, 0, 0);
     crop = undefined;
     update();
-    message(`${canvas.width} × ${canvas.height} · ${localize("Edits are local until you upload.", "Изменения видны только вам до загрузки.")}`);
+    message(
+      `${canvas.width} × ${canvas.height} · ${localize("Edits are local until you upload.", "Изменения видны только вам до загрузки.")}`,
+    );
   };
   const changeTool = (next: typeof tool) => {
     tool = next;
     crop = undefined;
     hint.textContent =
       tool === "crop"
-        ? localize("Drag to select a crop · Apply or Cancel below the selection · Ctrl/Cmd+Z to undo", "Выделите область мышью и нажмите «Применить» или «Отмена» · Ctrl/Cmd+Z — отменить действие")
-        : localize("Drag to draw · Choose a color and brush size · Ctrl/Cmd+Z to undo", "Выберите цвет и размер кисти, затем рисуйте мышью · Ctrl/Cmd+Z — отменить действие");
+        ? localize(
+            "Drag to select a crop · Apply or Cancel below the selection · Ctrl/Cmd+Z to undo",
+            "Выделите область мышью и нажмите «Применить» или «Отмена» · Ctrl/Cmd+Z — отменить действие",
+          )
+        : localize(
+            "Drag to draw · Choose a color and brush size · Ctrl/Cmd+Z to undo",
+            "Выберите цвет и размер кисти, затем рисуйте мышью · Ctrl/Cmd+Z — отменить действие",
+          );
+    if (tool === "blur")
+      hint.textContent = localize(
+        "Drag across the area to blur. Use a solid brush for secrets.",
+        "Выделите область для размытия. Секретные данные закрасьте кистью.",
+      );
+    if (tool === "arrow")
+      hint.textContent = localize("Drag from the tail to the arrowhead.", "Проведите от основания стрелки к острию.");
+    if (tool === "text")
+      hint.textContent = localize(
+        "Enter text and click the image to place it.",
+        "Введите текст и нажмите на изображение.",
+      );
     update();
+    if (tool === "text") caption.focus();
   };
+  const caption = owner.createElement("input");
+  caption.placeholder = localize("Enter text", "Введите текст");
+  caption.setAttribute("aria-label", caption.placeholder);
+  caption.maxLength = 200;
+  caption.style.cssText =
+    "background:#18181b;color:white;padding:8px;border:1px solid #777;border-radius:6px;max-width:180px";
+  const arrowButton = button(localize("Arrow", "Стрелка"), () => changeTool("arrow"));
+  const textButton = button(localize("Text", "Текст"), () => changeTool("text"));
+  const blurButton = button(localize("Blur", "Размытие"), () => changeTool("blur"));
   const cropButton = button(localize("Crop", "Обрезка"), () => changeTool("crop"));
   const drawButton = button(localize("Draw", "Рисование"), () => changeTool("draw"));
   const applyCrop = button(localize("Apply", "Применить"), () => {
@@ -282,17 +325,7 @@ export function openImageEditor(
     const before = undo[undo.length - 1]!;
     canvas.width = rect.width;
     canvas.height = rect.height;
-    context.drawImage(
-      before,
-      rect.x,
-      rect.y,
-      rect.width,
-      rect.height,
-      0,
-      0,
-      rect.width,
-      rect.height,
-    );
+    context.drawImage(before, rect.x, rect.y, rect.width, rect.height, 0, 0, rect.width, rect.height);
     crop = undefined;
     update();
     message(`${canvas.width} × ${canvas.height} · ${localize("Crop applied.", "Изображение обрезано.")}`);
@@ -303,7 +336,9 @@ export function openImageEditor(
   const cancelCrop = button(localize("Cancel", "Отмена"), () => {
     crop = undefined;
     update();
-    message(localize("Crop selection cancelled. Your image is unchanged.", "Обрезка отменена. Изображение не изменилось."));
+    message(
+      localize("Crop selection cancelled. Your image is unchanged.", "Обрезка отменена. Изображение не изменилось."),
+    );
     cropButton.focus({ preventScroll: true });
   });
   cancelCrop.setAttribute("aria-label", localize("Cancel crop", "Отменить обрезку"));
@@ -357,12 +392,7 @@ export function openImageEditor(
     releaseCanvas(image);
     trimHistory();
   };
-  const historyButton = (
-    label: string,
-    icon: typeof Undo,
-    activeIcon: typeof Undo,
-    action: () => void,
-  ) => {
+  const historyButton = (label: string, icon: typeof Undo, activeIcon: typeof Undo, action: () => void) => {
     const element = button("", () => {
       action();
       morph.set(activeIcon);
@@ -412,6 +442,10 @@ export function openImageEditor(
   tools.append(
     cropButton,
     drawButton,
+    arrowButton,
+    blurButton,
+    textButton,
+    caption,
     colorLabel,
     sizeLabel,
     button(localize("Rotate ↻", "Повернуть ↻"), () => transform(true)),
@@ -423,24 +457,41 @@ export function openImageEditor(
   const save = button(localize("Upload edited image", "Загрузить результат"), () => {
     if (!loaded || uploading || gesture) return;
     if (crop) {
-      message(localize("Apply the crop first, or Cancel below the selection to discard it.", "Сначала примените или отмените обрезку."), true);
+      message(
+        localize(
+          "Apply the crop first, or Cancel below the selection to discard it.",
+          "Сначала примените или отмените обрезку.",
+        ),
+        true,
+      );
       return;
     }
     uploading = true;
     update();
-    message(localize("Uploading… The edited image will be accessible via a new public link.", "Загрузка… Новая версия будет доступна по новой публичной ссылке."));
+    message(
+      localize(
+        "Uploading… The edited image will be accessible via a new public link.",
+        "Загрузка… Новая версия будет доступна по новой публичной ссылке.",
+      ),
+    );
     void (async () => {
       try {
-        const blob = await new Promise<Blob>((resolve, reject) => {
-          canvas.toBlob(
-            (result) =>
-              result ? resolve(result) : reject(new Error(localize("Could not export this image.", "Не удалось экспортировать изображение."))),
-            "image/png",
-          );
-        });
+        const blob = !undo.length
+          ? file
+          : await new Promise<Blob>((resolve, reject) => {
+              canvas.toBlob(
+                (result) =>
+                  result
+                    ? resolve(result)
+                    : reject(
+                        new Error(localize("Could not export this image.", "Не удалось экспортировать изображение.")),
+                      ),
+                "image/png",
+              );
+            });
         if (closed) return;
         const nextOpener = await upload(
-          new File([blob], "edited-image.png", { type: "image/png" }),
+          blob === file ? file : new File([blob], "edited-image.png", { type: "image/png" }),
         );
         if (nextOpener) focusTarget = nextOpener;
         if (!closed) close();
@@ -457,7 +508,9 @@ export function openImageEditor(
     })();
   });
   save.className = "primary";
-  const closeButton = button("×", close);
+  const closeButton = button("×", () => {
+    if (!uploading) close();
+  });
   closeButton.className = "close";
   closeButton.setAttribute("aria-label", localize("Close image editor", "Закрыть редактор"));
   actions.append(save, closeButton);
@@ -469,14 +522,8 @@ export function openImageEditor(
   const point = (event: PointerEvent): Point => {
     const rect = canvas.getBoundingClientRect();
     return {
-      x: Math.max(
-        0,
-        Math.min(canvas.width, ((event.clientX - rect.left) * canvas.width) / rect.width),
-      ),
-      y: Math.max(
-        0,
-        Math.min(canvas.height, ((event.clientY - rect.top) * canvas.height) / rect.height),
-      ),
+      x: Math.max(0, Math.min(canvas.width, ((event.clientX - rect.left) * canvas.width) / rect.width)),
+      y: Math.max(0, Math.min(canvas.height, ((event.clientY - rect.top) * canvas.height) / rect.height)),
     };
   };
   const draw = (from: Point, to: Point) => {
@@ -491,12 +538,59 @@ export function openImageEditor(
     context.arc(to.x, to.y, context.lineWidth / 2, 0, Math.PI * 2);
     context.fill();
   };
+  function arrow(start: Point, end: Point) {
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(undo[undo.length - 1]!, 0, 0);
+    const angle = Math.atan2(end.y - start.y, end.x - start.x);
+    const len = Math.min(
+      Math.hypot(end.x - start.x, end.y - start.y) * 0.55,
+      Math.max(12, Number(thickness.value) * 4),
+    );
+    draw(start, end);
+    for (const a of [angle - 0.52, angle + 0.52])
+      draw(end, { x: end.x - len * Math.cos(a), y: end.y - len * Math.sin(a) });
+  }
+  function blurArea(rect: CropRect) {
+    remember();
+    const before = undo[undo.length - 1]!;
+    context.save();
+    context.beginPath();
+    context.rect(rect.x, rect.y, rect.width, rect.height);
+    context.clip();
+    context.clearRect(rect.x, rect.y, rect.width, rect.height);
+    context.filter = "blur(" + Math.max(3, Number(thickness.value)) + "px)";
+    const pad = Math.ceil(Number(thickness.value) * 3) + 10;
+    const x = Math.max(0, rect.x - pad),
+      y = Math.max(0, rect.y - pad);
+    const w = Math.min(canvas.width - x, rect.width + 2 * pad),
+      h = Math.min(canvas.height - y, rect.height + 2 * pad);
+    context.drawImage(before, x, y, w, h, x, y, w, h);
+    context.restore();
+  }
   canvas.addEventListener(
     "pointerdown",
     (event) => {
       if (!loaded || uploading || gesture || event.button !== 0) return;
       event.preventDefault();
       const start = point(event);
+      if (tool === "text") {
+        if (!caption.value.trim()) {
+          caption.focus();
+          return;
+        }
+        remember();
+        context.save();
+        context.fillStyle = color.value;
+        context.font = "bold " + Math.max(12, Number(thickness.value) * 4) + "px system-ui";
+        context.textBaseline = "top";
+        context.shadowBlur = 3;
+        context.shadowColor = "black";
+        context.fillText(caption.value, start.x, start.y);
+        context.restore();
+        update();
+        return;
+      }
+      if (tool === "arrow") remember();
       if (tool === "draw") {
         remember();
         draw(start, start);
@@ -517,9 +611,12 @@ export function openImageEditor(
       if (!gesture || gesture.id !== event.pointerId) return;
       const next = point(event);
       if (tool === "draw") draw(gesture.last, next);
-      else crop = cropFromPoints(gesture.start, next, canvas.width, canvas.height);
+      else if (tool === "arrow") arrow(gesture.start, next);
+      else {
+        crop = cropFromPoints(gesture.start, next, canvas.width, canvas.height);
+        update();
+      }
       gesture.last = next;
-      update();
     },
     { signal },
   );
@@ -528,8 +625,11 @@ export function openImageEditor(
     if (event.type === "pointerup") {
       const next = point(event);
       if (tool === "draw") draw(gesture.last, next);
+      else if (tool === "arrow") arrow(gesture.start, next);
       else crop = cropFromPoints(gesture.start, next, canvas.width, canvas.height);
+      if (tool === "blur" && crop?.width && crop.height) blurArea(crop);
     }
+    if (tool === "blur") crop = undefined;
     gesture = undefined;
     if (crop && (!crop.width || !crop.height)) crop = undefined;
     update();
@@ -540,12 +640,14 @@ export function openImageEditor(
     "keydown",
     (event) => {
       event.stopPropagation();
+      if (event.target === caption && event.key !== "Escape" && event.key !== "Tab") return;
       const key = event.key.toLowerCase();
       // Respect Latin layouts such as QWERTZ and fall back to physical keys for other scripts.
-      const historyKey = key === "z" || key === "y" ? key : event.code === "KeyZ" ? "z" : event.code === "KeyY" ? "y" : "";
+      const historyKey =
+        key === "z" || key === "y" ? key : event.code === "KeyZ" ? "z" : event.code === "KeyY" ? "y" : "";
       if (event.key === "Escape") {
         event.preventDefault();
-        close();
+        if (!uploading) close();
       } else if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.isComposing && historyKey) {
         event.preventDefault();
         if (event.shiftKey || historyKey === "y") moveHistory(redo, undo);
@@ -574,7 +676,7 @@ export function openImageEditor(
     "cancel",
     (event) => {
       event.preventDefault();
-      close();
+      if (!uploading) close();
     },
     { signal },
   );
@@ -585,7 +687,7 @@ export function openImageEditor(
     () => {
       if (!image.naturalWidth || image.naturalWidth * image.naturalHeight > MAX_PIXELS) {
         message(
-          localize("This image is too large to edit (maximum 32 megapixels). The original link is unchanged.", "Изображение больше 32 мегапикселей. Исходная ссылка сохранена."),
+          localize("This image is too large to edit (maximum 32 megapixels).", "Изображение больше 32 мегапикселей."),
           true,
         );
         return;
@@ -598,14 +700,14 @@ export function openImageEditor(
       surface.hidden = false;
       update();
       message(
-        `${canvas.width} × ${canvas.height} · ${localize("Edits are local until you upload.", "Изменения видны только вам до загрузки.")}${file.type === "image/gif" ? localize(" Animated GIFs are saved as a still PNG.", " Анимированный GIF сохранится как статичный PNG.") : ""}`,
+        `${canvas.width} × ${canvas.height} · ${localize("Edits are local until you upload.", "Изменения видны только вам до загрузки.")}${file.type === "image/gif" ? localize(" Edited GIFs become still PNGs.", " После правок GIF станет статичным PNG.") : ""}`,
       );
     },
     { signal, once: true },
   );
   image.addEventListener(
     "error",
-    () => message(localize("Could not load this image. The original link is unchanged.", "Не удалось открыть изображение. Исходная ссылка сохранена."), true),
+    () => message(localize("Could not load this image.", "Не удалось открыть изображение."), true),
     { signal, once: true },
   );
   owner.body.append(host);
