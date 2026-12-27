@@ -41,9 +41,22 @@ export default function bgRouter(CPX) {
       return Object.keys(ch).length ? { changes: ch } : undefined;
     }
     const viewerKey = (key) => key === "general.lang" || /^chat\.(preview|twir|confirmUpload)/.test(key);
+    // Only the active service flag crosses into the isolated script. Keys stay in storage.
+    let ruina = true;
+    const uploaderReady = chrome.storage.local.get("uploaders").then(({ uploaders }) => {
+      ruina = (uploaders?.active ?? "ruina") === "ruina";
+    });
     function sendViewer(port, values) {
-      post(port, { t: "viewer", values: Object.fromEntries(Object.entries(values).filter(([k]) => viewerKey(k))) });
+      const filtered = Object.fromEntries(Object.entries(values).filter(([k]) => viewerKey(k)));
+      void uploaderReady.then(() => post(port, { t: "viewer", values: { ...filtered, ruina } }));
     }
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== "local" || !changes.uploaders) return;
+      ruina = (changes.uploaders.newValue?.active ?? "ruina") === "ruina";
+      CPX.settings.load().then((values) => {
+        for (const t of [...tabs, ...siteTabs]) sendViewer(t.port, values);
+      });
+    });
     function sendEvt(t, e, d) {
       if (t.site !== "twitch") {
         d = siteEvent(e, d);
@@ -107,6 +120,7 @@ export default function bgRouter(CPX) {
         return;
       }
 
+      if (port.name === "ember-media") return;
       if (port.name !== "cpx-tab") return port.disconnect();
       const site = !sender.url
         ? ""

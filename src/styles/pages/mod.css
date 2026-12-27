@@ -1548,32 +1548,49 @@ svg.ico {
   justify-content: space-between;
   gap: 12px;
 }
-.mod-pv {
-  --sample-pink: #ff69b4;
-  --sample-green: #9acd32;
-  --sample-blue: #51abff;
+.chat-preview {
+  --color-background-base: var(--ember-surface);
+  --color-text-base: var(--cpx-ink);
+  --color-text-alt: var(--cpx-secondary);
+  --color-text-alt-2: var(--ember-soft);
+  --color-background-interactable-alpha-hover: var(--ember-wash);
   max-width: 100%;
+  box-sizing: border-box;
   overflow: hidden;
-  padding: 6px 0 8px;
-  background: var(--color-background-base);
+  padding: 6px 0;
+  background: color-mix(in srgb, var(--ember-surface) 92%, var(--ember-stroke));
   color: var(--color-text-base);
-  font-family: Inter, Roobert, "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-weight: 400;
-  clip-path: polygon(
-    3px 0,
-    calc(100% - 3px) 0,
-    100% 3px,
-    100% calc(100% - 3px),
-    calc(100% - 3px) 100%,
-    3px 100%,
-    0 calc(100% - 3px),
-    0 3px
-  );
+  font: 400 14px/1.45 Inter, system-ui, sans-serif;
+  border: 1px solid var(--ember-stroke);
+  border-radius: 6px;
 }
-.mod-pv.tw-root--theme-light {
-  --sample-pink: #ae2265;
-  --sample-green: #48671a;
-  --sample-blue: #135caa;
+.chat-preview__mention {
+  background: color-mix(in srgb, var(--mention) 20%, transparent);
+  box-shadow: inset 3px 0 var(--mention);
+  --preview-nick: color-mix(in srgb, var(--sea) 65%, var(--cpx-ink));
+}
+.chat-preview .cpx-name {
+  cursor: inherit;
+}
+.chat-preview .cpx-sl {
+  color: var(--rail);
+  top: calc(-1 * var(--cpx-lpad, 4px));
+  bottom: calc(-1 * var(--cpx-lpad, 4px));
+}
+.chat-preview .cpx-msg:hover .cpx-sl {
+  color: var(--ember-soft);
+}
+.chat-preview .cpx-msg .cpx-sl:hover {
+  color: var(--ember);
+}
+.chat-preview .cpx-msg .cpx-sl--banned {
+  color: var(--moss);
+}
+.cpx-light .chat-preview :is(.cpx-sl-strip, .cpx-sl-pill) {
+  --sl-c: var(--sl-cl);
+}
+.chat-preview .cpx-sl-pill {
+  background: var(--ember-surface);
 }
 .mod-pv__list {
   position: relative;

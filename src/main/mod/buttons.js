@@ -14,7 +14,7 @@ export default function mainModButtons(CPX) {
       "mod.chatNotReady": "Чат Twitch ещё не готов — повторите через пару секунд",
       "mod.badDur": "Срок «{d}» не подходит: от 1 секунды до 2 недель (600, 15m, 2h, 1d, 1w)",
       "mod.unbanNow": "Снять бан",
-      "mod.tip.slide": "Потяните вправо: удалить → мут → бан. Влево — снять бан. Отмена — вернуть назад или Esc",
+      "mod.tip.slide": "Потяните вправо: удалить → мут → бан. Влево — разбан или размут. Отмена — вернуть назад или Esc",
       "mod.tip.slideDel": "Потяните вправо — удалить сообщение. Отмена — вернуть назад или Esc",
       "mod.tip.del": "Удалить сообщение",
       "mod.tip.unrestrict": "Снять ограничения",
@@ -30,7 +30,7 @@ export default function mainModButtons(CPX) {
       "mod.chatNotReady": "Twitch chat isn't ready yet — try again in a moment",
       "mod.badDur": "Duration “{d}” won't work: 1 second to 2 weeks (600, 15m, 2h, 1d, 1w)",
       "mod.unbanNow": "Unban",
-      "mod.tip.slide": "Drag right: delete → timeout → ban. Left — unban. Cancel — drag back or Esc",
+      "mod.tip.slide": "Drag right: delete → timeout → ban. Left — unban or remove timeout. Cancel — drag back or Esc",
       "mod.tip.slideDel": "Drag right to delete the message. Cancel — drag back or Esc",
       "mod.tip.del": "Delete message",
       "mod.tip.unrestrict": "Remove restrictions",
@@ -441,6 +441,7 @@ export default function mainModButtons(CPX) {
         del: c.del && !!ctx.id && !/^cpx-/.test(ctx.id) && !foreign && !ctx.flags.deleted,
         ban: c.ban,
         unban: !unr && banned !== false,
+        timeout: banned === true && M.banInfo(cid, ctx.user)?.permanent === false,
         unrestrict: unr,
       });
       p.cid = cid;

@@ -1097,7 +1097,7 @@ export default function mainCardView(CPX) {
         );
       }
 
-      if (S.id) items.push({ label: CPX.people.title(), onClick: () => CPX.people.edit(S) });
+      if (S.id) items.push({ label: CPX.people.title(), icon: "pencil", onClick: () => CPX.people.edit(S) });
       if (!self && CPX.mentions && (S.id || S.login)) {
         const mu = { id: S.id, login: S.login };
         const muted = CPX.mentions.muted(mu);

@@ -55,6 +55,52 @@ try {
   await page.reload();
   await page.getByText("#profiletest", { exact: true }).click();
   assert.equal(await profile.locator("select").first().inputValue(), "20");
+  const previewStyle = (node) => {
+    const css = getComputedStyle(node);
+    return [
+      css.backgroundColor,
+      css.color,
+      css.borderRadius,
+      css.width,
+      css.fontSize,
+      getComputedStyle(node.querySelector(".cpx-name")).color,
+    ];
+  };
+  const chatStyle = await page.locator(".chat-sample:not(.personal-form *)").evaluate(previewStyle);
+  await page.goto(base + manifest.options_ui.page + "#mod");
+  const demo = page.locator(".mod-pv");
+  await demo.waitFor();
+  assert.deepEqual(await demo.evaluate(previewStyle), chatStyle);
+  const spam = demo.locator(".cpx-msg").filter({ hasText: "spam_bot_3000" });
+  const dragSlider = async (row, distance, label) => {
+    await row.locator(".cpx-sl-pill").waitFor({ state: "detached" });
+    const handle = row.locator(".cpx-sl");
+    await handle.scrollIntoViewIfNeeded();
+    const box = await handle.boundingBox();
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + distance, y, { steps: 6 });
+    assert.match(await row.locator(".cpx-sl-pill").getAttribute("aria-label"), label);
+    await page.mouse.up();
+  };
+  const original = await spam.allTextContents();
+  await dragSlider(spam.first(), 320, /^(Бан|Ban)$/);
+  assert.equal(await spam.locator(".cpx-sl--banned").count(), 2);
+  await dragSlider(spam.last(), -48, /^(Разбан|Unban)$/);
+  await demo.locator(".cpx-sl-pill").waitFor({ state: "detached" });
+  assert.deepEqual(await spam.allTextContents(), original);
+  assert.equal(await demo.locator(".cpx-mod-dim, .cpx-del, .cpx-sl--banned").count(), 0);
+  await dragSlider(spam.last(), 70, /^30 /);
+  await dragSlider(spam.first(), -48, /^(Размут|Remove timeout)$/);
+  await demo.locator(".cpx-sl-pill").waitFor({ state: "detached" });
+  assert.deepEqual(await spam.allTextContents(), original);
+  await dragSlider(spam.first(), 26, /^(Удалить|Delete)$/);
+  await dragSlider(spam.last(), 46, /^1 /);
+  await spam.last().locator(".cpx-sl--banned").waitFor({ state: "detached" });
+  assert.equal(await demo.locator(".cpx-mod-dim").count(), 1);
+  assert.equal(await spam.last().textContent(), original[1]);
   await page.goto(base + manifest.options_ui.page + "#input");
   const focusKey = page.getByRole("button", { name: /^Назначить$|^Assign$/ }).first();
   await focusKey.click();
@@ -72,11 +118,25 @@ try {
   assert.equal(await uploader.locator('input[type="password"]').inputValue(), "pat_test");
   await worker.evaluate(() => {
     const fetcher = globalThis.fetch;
+    let slots = 0;
     globalThis.fetch = (url, init) => {
+      if (url === "https://i.ruina.team/api/v1/posts") return Promise.resolve(Response.json({ id: "test" }));
+      if (url === "https://i.ruina.team/api/v1/posts/test")
+        return Promise.resolve(Response.json({ state: "published", items: [{}, {}], url: "/gallery" }));
+      if (url === "https://i.ruina.team/api/v1/uploads") return Promise.resolve(Response.json({ id: String(++slots) }));
+      if (String(url).startsWith("https://i.ruina.team/api/v1/uploads/")) {
+        if (init.method === "PUT" && init.body.size !== 3) throw new Error("Wrong blob");
+        return Promise.resolve(Response.json({ status: "ready" }));
+      }
       if (url !== "https://i.ruina.team/api/v1/compat/upload?preview=1") return fetcher(url, init);
       if (init.headers.Authorization !== "Bearer pat_test" || init.body.get("file").size !== 3)
         throw new Error("Bad upload");
-      return Promise.resolve(Response.json({ postUrl: "https://i.ruina.team/quick" }, { status: 201 }));
+      return Promise.resolve(
+        Response.json(
+          { postUrl: "https://i.ruina.team/quick", url: "https://i.ruina.team/quick.png" },
+          { status: 201 },
+        ),
+      );
     };
   });
   const chat = await context.newPage();
@@ -102,9 +162,35 @@ try {
   let opened = 0;
   const countPages = () => opened++;
   context.on("page", countPages);
-  assert.deepEqual(await sendUpload(), { ok: true, url: "https://i.ruina.team/quick" });
+  assert.deepEqual(await sendUpload(), { ok: true, url: "https://i.ruina.team/quick.png" });
   context.off("page", countPages);
   assert.equal(opened, 0);
+  const gallery = await worker.evaluate(async () => {
+    const [tab] = await chrome.tabs.query({ url: "https://www.twitch.tv/test-uploads" });
+    const [entry] = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: () =>
+        new Promise((resolve) => {
+          const port = chrome.runtime.connect({ name: "ember-media" });
+          port.onDisconnect.addListener(() => resolve("Disconnected"));
+          port.onMessage.addListener((msg) => {
+            if (msg.index !== undefined) port.postMessage({ data: "YWJj" });
+            else {
+              resolve(msg);
+              port.disconnect();
+            }
+          });
+          port.postMessage({
+            files: [
+              { type: "image/gif", size: 3 },
+              { type: "audio/mpeg", size: 3 },
+            ],
+          });
+        }),
+    });
+    return entry.result;
+  });
+  assert.deepEqual(gallery, { url: "https://i.ruina.team/gallery" });
   await chat.close();
   await page.locator('label[for="s-chat-twir"]').click();
   await uploader.getByRole("button", { name: /Добавить сервис|Add service/ }).click();
@@ -178,7 +264,17 @@ try {
   await page.waitForFunction(() =>
     chrome.storage.local.get("settings").then(({ settings }) => settings?.["ui.sideNoLuna"]),
   );
+  let checks = 0;
+  await page.route("https://api.github.com/repos/0xDive/ember-chat/releases/latest", (route) => {
+    checks++;
+    return route.fulfill({ json: { tag_name: "v999.0.0" }, headers: { "Access-Control-Allow-Origin": "*" } });
+  });
   await page.goto(base + manifest.action.default_popup);
+  await page.getByRole("button", { name: /Ember v999/ }).waitFor();
+  await page.waitForFunction(() => chrome.storage.local.get("emberRelease").then((v) => !!v.emberRelease));
+  await page.reload();
+  await page.getByRole("button", { name: /Ember v999/ }).waitFor();
+  assert.equal(checks, 1);
   await page.locator("#open-settings").filter({ hasText: /\S/ }).waitFor();
   // Exercise both extension worlds on a local fixture without contacting Twitch.
   await page.route("**/*", (route) =>
@@ -363,6 +459,16 @@ try {
       clipboardData: { items: [], files: [new File(["abc"], "sample.png", { type: "image/png" })] },
     };
     paste(event);
+    window.reviewGallery = () => {
+      sync({ ruina: true, "general.lang": "ru", "chat.twir": true });
+      paste({
+        ...event,
+        clipboardData: {
+          items: [],
+          files: [...event.clipboardData.files, new File(["abc"], "sample.mp3", { type: "audio/mpeg" })],
+        },
+      });
+    };
     window.dropImage = async () => {
       sync({ "general.lang": "ru", "chat.twir": true });
       const canvas = document.createElement("canvas");
@@ -390,6 +496,11 @@ try {
   await page.waitForFunction(() => document.querySelector("#test-draft").value === "https://twir.app/u/test");
   assert.deepEqual(await page.evaluate(() => window.uploads), ["YWJj"]);
   assert.equal(await page.evaluate(() => window.__CPX__ === undefined && window.CPX === undefined), true);
+  await page.evaluate(() => window.reviewGallery());
+  await page.locator(".ember-media-review").waitFor({ state: "attached" });
+  await page.keyboard.press("Escape");
+  await page.locator(".ember-media-review").waitFor({ state: "detached" });
+  assert.equal(await page.evaluate(() => window.uploads.length), 1);
   const review = page.getByRole("dialog", { name: "Редактор изображений" });
   await page.evaluate(() => window.dropImage());
   await review.getByText(/Изменения видны только вам/).waitFor();

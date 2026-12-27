@@ -103,7 +103,7 @@ export async function uploadFile(
     }
     const messages: Record<number, string> = {
       401: accessToken
-        ? "Your Twir connection has expired. Reconnect Twir in Settings → Chat → Image uploads."
+        ? "Your Twir connection has expired. Reconnect Twir in Settings → Chat → Media uploads."
         : "Twir requires authentication. Anonymous uploads are currently unavailable.",
       403: accessToken
         ? "Twir denied this upload. Check your account permissions in Twir."
@@ -121,7 +121,7 @@ export async function uploadFile(
     throw new Error(`${profile.name} returned invalid JSON.`);
   }
   if (profile.id === "twir") return parseUploadUrl(body);
-  const path = profile.path;
+  const path = profile.id === "ruina" && (body as { rawUrl?: string })?.rawUrl ? "rawUrl" : profile.path;
   for (const key of path ? path.split(".") : []) {
     if (!body || typeof body !== "object" || !Object.hasOwn(body, key))
       throw new Error(`Missing response field: ${path}`);

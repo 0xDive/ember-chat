@@ -1,3 +1,4 @@
+import { updateButton } from "./updates";
 import { personalizationBlocks } from "./personalization.js";
 import { uploaderSettings } from "./uploaders";
 export default function installPages(CPX) {
@@ -190,6 +191,7 @@ export default function installPages(CPX) {
 
     CPX.pages.add("popup", async () => {
       document.getElementById("ver").textContent = "v" + CPX.version;
+      document.getElementById("open-settings").before(updateButton(CPX, true));
       document.getElementById("open-settings").addEventListener("click", () => chrome.runtime.openOptionsPage());
       const main = document.getElementById("main");
       sitesRefresh();
@@ -233,7 +235,7 @@ export default function installPages(CPX) {
         "set.sec.mentions": "Подсветка",
         "set.sec.shortcuts": "Горячие клавиши",
         "set.sec.profiles": "Профили каналов Twitch",
-        "set.sec.twir": "Загрузка изображений",
+        "set.sec.twir": "Загрузка медиа",
         "set.sec.previews": "Предпросмотр ссылок",
         "set.sec.sizes": "Размеры",
         "set.sec.msgActions": "Ник и кнопки сообщений",
@@ -320,7 +322,7 @@ export default function installPages(CPX) {
         "set.sec.mentions": "Highlights",
         "set.sec.shortcuts": "Keyboard shortcuts",
         "set.sec.profiles": "Twitch channel profiles",
-        "set.sec.twir": "Image uploads",
+        "set.sec.twir": "Media uploads",
         "set.sec.previews": "Link previews",
         "set.sec.sizes": "Sizes",
         "set.sec.msgActions": "Names and message buttons",
@@ -1263,6 +1265,7 @@ export default function installPages(CPX) {
               el("span", { class: "srow__label", text: "Ember" }),
               el("span", { class: "srow__hint", text: CPX.t("set.version", { v: CPX.version }) }),
             ]),
+            updateButton(CPX, false),
           ]),
         ]),
       );

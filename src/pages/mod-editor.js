@@ -1,3 +1,5 @@
+import { previewLine, sizePreview } from "./chat-preview.js";
+
 export default function pagesModEditor(CPX) {
   CPX.i18n.add({
     ru: {
@@ -9,14 +11,12 @@ export default function pagesModEditor(CPX) {
       "pages.mod.m.classic": "Классика",
       "pages.mod.m.classicHint": "Только свои кнопки",
       "pages.mod.noteSlider":
-        "<b>Ползунок</b> — у каждого сообщения слева: тяните вправо — удалить, мут, бан; влево — разбан. Передумали — верните назад, нажмите Esc или уведите мышь вверх или вниз. <b>Меч</b> под полем ввода: щелчок — режим модератора Twitch, правый щелчок — включить или выключить ползунки.",
+        "<b>Ползунок</b> — у каждого сообщения слева: тяните вправо — удалить, мут, бан; влево — разбан или размут. Передумали — верните назад, нажмите Esc или уведите мышь вверх или вниз. <b>Меч</b> под полем ввода: щелчок — режим модератора Twitch, правый щелчок — включить или выключить ползунки.",
       "pages.mod.noteClassic":
         "<b>Классика</b> — ваши кнопки у каждого сообщения. <b>Меч</b> под полем ввода: щелчок — режим модератора Twitch, правый щелчок — кнопки у сообщений.",
       "pages.mod.try": "Попробуйте",
       "pages.mod.tryReset": "Сбросить пример",
-      "pages.mod.tryHint": "Ширина, шрифт и тема — как в вашем чате. Здесь ничего никуда не отправляется.",
-      "pages.mod.tryHintDef":
-        "Ширина и шрифт — как в чате Twitch по умолчанию; откройте настройки из чата, и пример повторит ваш. Здесь ничего никуда не отправляется.",
+      "pages.mod.tryHint": "Потяните ручку слева от сообщения. Действия в примере не влияют на зрителей.",
       "pages.mod.pv.t1": "стример, а когда следующий стрим?",
       "pages.mod.pv.t2": "заходи на мой канал, там раздача!!!",
       "pages.mod.pv.t3": "чат, кто смотрит с телефона? у меня всё лагает",
@@ -119,14 +119,12 @@ export default function pagesModEditor(CPX) {
       "pages.mod.m.classic": "Classic",
       "pages.mod.m.classicHint": "Only your own buttons",
       "pages.mod.noteSlider":
-        "<b>Slider</b> — on the left of every message: drag right — delete, timeout, ban; left — unban. Changed your mind — drag back, press Esc or move the mouse up or down. <b>Sword</b> under the chat input: click — Twitch mod view, right-click — turn the sliders on or off.",
+        "<b>Slider</b> — on the left of every message: drag right — delete, timeout, ban; left — unban or remove timeout. Changed your mind — drag back, press Esc or move the mouse up or down. <b>Sword</b> under the chat input: click — Twitch mod view, right-click — turn the sliders on or off.",
       "pages.mod.noteClassic":
         "<b>Classic</b> — your buttons on every message. <b>Sword</b> under the chat input: click — Twitch mod view, right-click — message buttons.",
       "pages.mod.try": "Try it",
       "pages.mod.tryReset": "Reset example",
-      "pages.mod.tryHint": "Width, font and theme match your chat. Nothing is sent anywhere from here.",
-      "pages.mod.tryHintDef":
-        "Width and font match the default Twitch chat; open settings from the chat and the example will match yours. Nothing is sent anywhere from here.",
+      "pages.mod.tryHint": "Drag the handle to the left of a message. Actions here do not affect viewers.",
       "pages.mod.pv.t1": "streamer, when is the next stream?",
       "pages.mod.pv.t2": "come to my channel, giveaway inside!!!",
       "pages.mod.pv.t3": "chat, who is watching on mobile? everything lags for me",
@@ -400,31 +398,19 @@ export default function pagesModEditor(CPX) {
   }
 
   const LOOK_KEY = "cpx-chat-look";
-  const COLOR_RE = /^(#[0-9a-f]{3,8}|(?:rgb|hsl)a?\([0-9.,%\s/]+\))$/i;
   function lookOf(raw) {
     const L = raw && typeof raw === "object" ? raw : {};
     const num = (v, a, z, d) => {
       const n = Number(v);
       return Number.isFinite(n) && n >= a && n <= z ? n : d;
     };
-    const light = L.known ? L.light === true : document.documentElement.classList.contains("cpx-light");
-    const c = L.known && L.c && typeof L.c === "object" ? L.c : {};
-    const col = (v, d) => (typeof v === "string" && COLOR_RE.test(v.trim()) ? v.trim() : d);
     return {
       known: L.known === true,
       w: Math.round(num(L.w, 200, 1600, 340)),
       fs: num(L.fs, 9, 32, 13),
       lh: num(L.lh, 12, 48, 20),
-      light,
       ts: L.ts === true,
       me: typeof L.me === "string" ? L.me.slice(0, 25) : "",
-      c: {
-        bg: col(c.bg, light ? "#ffffff" : "#18181b"),
-        text: col(c.text, light ? "#0e0e10" : "#efeff1"),
-        alt: col(c.alt, light ? "#323239" : "#dedee3"),
-        alt2: col(c.alt2, light ? "#53535f" : "#adadb8"),
-        hover: col(c.hover, light ? "rgba(0, 0, 0, 0.05)" : "rgba(255, 255, 255, 0.06)"),
-      },
     };
   }
   function storedLook() {
@@ -1086,7 +1072,7 @@ export default function pagesModEditor(CPX) {
 
     let look = lookOf(storedLook());
     const pvList = CPX.el("div", { class: "mod-pv__list" });
-    const pv = CPX.el("div", { class: "mod-pv" }, [pvList]);
+    const pv = CPX.el("div", { class: "mod-pv chat-preview" }, [pvList]);
     const tryHint = el("p", { class: "hint" });
     const tryReset = el("button", { type: "button", class: "linkbtn", text: t("pages.mod.tryReset"), hidden: true });
     tryReset.addEventListener("click", () => pvBuild());
@@ -1097,37 +1083,29 @@ export default function pagesModEditor(CPX) {
     ]);
     const dimDeleted = S["chat.deletedDim"] !== false;
     const SAMPLES = [
-      ["mila_v", "var(--sample-pink)", "t1"],
-      ["spam_bot_3000", "var(--sample-green)", "t2"],
-      ["kotik_228", "var(--sample-blue)", "t3"],
-      ["spam_bot_3000", "var(--sample-green)", "t4"],
+      ["mila_v", "var(--ember)", "t1"],
+      ["spam_bot_3000", "var(--moss)", "t2"],
+      ["kotik_228", "var(--sea)", "t3"],
+      ["spam_bot_3000", "var(--moss)", "t4"],
     ];
     let pvCtxs = [];
 
     function pvLine(user, color, text, ts) {
       const mod = CPX.el("span", { class: "cpx-mod cpx-mod--sl" });
-      const body = CPX.el("span", { class: "cpx-body", text });
-      const name = CPX.el("span", { class: "cpx-name", style: { color } }, [
-        CPX.el("span", { class: "cpx-name__dn", text: user.login }),
-      ]);
-      const main = CPX.el("span", { class: "cpx-msg__main" }, [
-        CPX.el("span", { class: "cpx-ts", text: ts }),
-        mod,
-        CPX.el("span", { class: "cpx-user" }, [CPX.el("span", { class: "cpx-badges" }), name]),
-        CPX.el("span", { class: "cpx-colon", text: ": ", "aria-hidden": "true" }),
-        body,
-      ]);
-      const line = CPX.el("div", { class: "cpx-msg" }, [CPX.el("div", { class: "cpx-msg__in" }, [main])]);
-      const ctx = { user, text, deleted: null, el: { line, mod, body } };
-      line._pv = ctx;
+      const el = previewLine(CPX, user.login, color, text, { timestamp: ts, mod });
+      const ctx = { user, text, deleted: false, el };
+      el.line._pv = ctx;
       return ctx;
     }
     function pvBuild() {
-      for (const c of pvCtxs) clearTimeout(c.user.timer);
+      for (const c of pvCtxs) {
+        clearTimeout(c.user.timer);
+        MS.release(c.el.mod.firstElementChild);
+      }
       const users = new Map();
       const now = Date.now();
       pvCtxs = SAMPLES.map(([login, color, key], i) => {
-        if (!users.has(login)) users.set(login, { login, banned: false, timer: 0 });
+        if (!users.has(login)) users.set(login, { login, restriction: null, timer: 0 });
         const ts = new Date(now - (SAMPLES.length - i) * 47000).toLocaleTimeString(CPX.i18n.lang, {
           hour: "2-digit",
           minute: "2-digit",
@@ -1138,11 +1116,26 @@ export default function pagesModEditor(CPX) {
       pvCtxs.forEach(pvHandle);
       tryReset.hidden = true;
     }
-    const pvHandle = (c) => c.el.mod.replaceChildren(MS.handle({ banned: c.user.banned }));
-    const pvPaintUser = (u) => pvCtxs.forEach((c) => c.user === u && pvHandle(c));
+    function pvHandle(c) {
+      MS.release(c.el.mod.firstElementChild);
+      c.el.mod.replaceChildren(MS.handle({ banned: !!c.user.restriction }));
+    }
 
-    function pvMark(c, info) {
-      c.deleted = info;
+    function pvPaintUser(user) {
+      for (const c of pvCtxs) {
+        if (c.user !== user) continue;
+        pvHandle(c);
+        pvMark(c);
+      }
+    }
+
+    function pvMark(c) {
+      const info = c.user.restriction || (c.deleted ? { action: "delete" } : null);
+      if (!info) {
+        c.el.line.classList.remove("cpx-del", "cpx-mod-dim");
+        c.el.body.textContent = c.text;
+        return;
+      }
       const me = look.me;
       const tag =
         info.action === "ban"
@@ -1170,43 +1163,39 @@ export default function pagesModEditor(CPX) {
     }
     MS.attach(pvList, {
       ctx: (line) => line._pv || null,
-      plan: (c) => MS.plan({ stops: sl.stops, del: sl.del && !c.deleted, ban: sl.ban, unban: c.user.banned }),
+      plan: (c) =>
+        MS.plan({
+          stops: sl.stops,
+          del: sl.del && !c.deleted && !c.user.restriction,
+          ban: sl.ban,
+          unban: !!c.user.restriction,
+          timeout: c.user.restriction?.action === "timeout",
+        }),
       step: () => MS.STEP[sl.step] || MS.STEP.m,
       apply(c, step) {
         const u = c.user;
         tryReset.hidden = false;
-        if (step.kind === "del") return pvMark(c, { action: "delete" });
+        if (step.kind === "del") {
+          c.deleted = true;
+          return pvMark(c);
+        }
         clearTimeout(u.timer);
-        if (step.kind === "unban") u.banned = false;
-        else {
-          u.banned = true;
-          const info = step.kind === "ban" ? { action: "ban" } : { action: "timeout", secs: step.secs };
-          for (const x of pvCtxs) if (x.user === u) pvMark(x, info);
-
-          if (step.kind === "to" && step.secs <= 60) {
-            u.timer = setTimeout(() => {
-              u.banned = false;
-              pvPaintUser(u);
-            }, step.secs * 1000);
-          }
+        u.restriction = null;
+        if (step.kind === "ban") u.restriction = { action: "ban" };
+        if (step.kind === "to") {
+          u.restriction = { action: "timeout", secs: step.secs };
+          u.timer = setTimeout(() => {
+            u.restriction = null;
+            pvPaintUser(u);
+          }, step.secs * 1000);
         }
         pvPaintUser(u);
       },
     });
     function applyLook() {
-      pv.classList.toggle("tw-root--theme-light", look.light);
-      pv.classList.toggle("tw-root--theme-dark", !look.light);
       pvList.classList.toggle("cpx-ts-on", look.ts);
-      const st = pv.style;
-      st.width = look.w + "px";
-      st.fontSize = look.fs + "px";
-      st.lineHeight = look.lh + "px";
-      st.setProperty("--color-background-base", look.c.bg);
-      st.setProperty("--color-text-base", look.c.text);
-      st.setProperty("--color-text-alt", look.c.alt);
-      st.setProperty("--color-text-alt-2", look.c.alt2);
-      st.setProperty("--color-background-interactable-alpha-hover", look.c.hover);
-      tryHint.textContent = t(look.known ? "pages.mod.tryHint" : "pages.mod.tryHintDef");
+      sizePreview(pv, S, look);
+      tryHint.textContent = t("pages.mod.tryHint");
     }
     applyLook();
     pvBuild();

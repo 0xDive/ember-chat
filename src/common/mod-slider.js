@@ -5,6 +5,7 @@ export default function commonModSlider(CPX) {
         "msl.del": "Удалить",
         "msl.ban": "Бан",
         "msl.unban": "Разбан",
+        "msl.unmute": "Размут",
         "msl.unrestrict": "Снять ограничения",
         "msl.cancel": "Отмена",
         "msl.u.d": "д",
@@ -16,6 +17,7 @@ export default function commonModSlider(CPX) {
         "msl.del": "Delete",
         "msl.ban": "Ban",
         "msl.unban": "Unban",
+        "msl.unmute": "Remove timeout",
         "msl.unrestrict": "Unrestrict",
         "msl.cancel": "Cancel",
         "msl.u.d": "d",
@@ -74,13 +76,17 @@ export default function commonModSlider(CPX) {
       const st = stops(o.stops);
       st.forEach((secs, j) => right.push({ kind: "to", secs, sev: st.length > 1 ? j / (st.length - 1) : 0.5 }));
       if (o.ban) right.push({ kind: "ban" });
-      return { right, left: o.unban ? [{ kind: "unban" }] : o.unrestrict ? [{ kind: "unrestrict" }] : [] };
+      const left = [];
+      if (o.unban) left.push({ kind: "unban", timeout: !!o.timeout });
+      else if (o.unrestrict) left.push({ kind: "unrestrict" });
+      return { right, left };
     }
 
     function label(s) {
       if (!s) return "";
       if (s === "cancel") return CPX.t("msl.cancel");
       if (s.kind === "to") return short(s.secs);
+      if (s.kind === "unban" && s.timeout) return CPX.t("msl.unmute");
       return CPX.t("msl." + s.kind);
     }
 
