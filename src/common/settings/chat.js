@@ -88,17 +88,17 @@ export default function commonSettingsChat(CPX) {
       key: "chat.twir",
       type: "bool",
       def: false,
-      label: { ru: "Вставка и перетаскивание картинок", en: "Paste and drop images" },
+      label: { ru: "Вставка и перетаскивание медиа", en: "Paste and drop media" },
       caution: {
-        ru: "Загруженное изображение доступно по публичной ссылке. Закрытие панели не удалит файл.",
-        en: "Anyone with the public link can view the image. Closing the panel does not delete it.",
+        ru: "Загруженные файлы доступны по публичной ссылке. Закрытие панели не удалит файл.",
+        en: "Anyone with the public link can access the files. Closing the panel does not delete it.",
       },
     },
     {
       key: "chat.confirmUpload",
       type: "bool",
       def: true,
-      label: { ru: "Редактор перед загрузкой", en: "Review before uploading" },
+      label: { ru: "Просмотр перед загрузкой", en: "Review before uploading" },
       hint: {
         ru: "Если выключить, вставленные и перетащенные файлы сразу попадут на сервер.",
         en: "If disabled, pasted and dropped files upload immediately.",

@@ -535,21 +535,6 @@ body.options {
   text-align: right;
 }
 
-.chat-sample {
-  width: 100%;
-  margin-inline: auto;
-  color: #efeff1;
-  background: #18181b;
-  padding: 8px;
-  border-radius: 10px;
-  overflow: hidden;
-  line-height: 1.45;
-}
-.chat-sample > div {
-  padding-inline: 10px;
-  border-radius: 4px;
-  overflow-wrap: anywhere;
-}
 .personal-form:not([hidden]) {
   display: grid;
   gap: 12px;

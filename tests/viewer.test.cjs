@@ -110,7 +110,7 @@ test("Firefox OAuth redirect matches the published registration instructions", (
   );
 });
 
-test("Ruina uses the Chatterino endpoint and postUrl for ready and processing uploads", async () => {
+test("Ruina uses the Chatterino endpoint and direct URL for ready and processing uploads", async () => {
   const { uploadFile } = viewer("upload");
   const { defaults } = viewer("uploaders");
   const file = new File(["abc"], "p.png", { type: "image/png" });
@@ -129,7 +129,7 @@ test("Ruina uses the Chatterino endpoint and postUrl for ready and processing up
       "twir-secret",
       { ...defaults, ruinaToken: "pat_example" },
     );
-    assert.equal(url, "https://i.ruina.team/a");
+    assert.equal(url, "https://i.ruina.team/a.png");
   }
 });
 
@@ -209,4 +209,75 @@ test("Ruina distinguishes rejected keys from connection errors", async () => {
     }),
     /i.ruina.team/,
   );
+});
+
+test("Ruina checks media limits before publishing", () => {
+  const { validateMedia } = viewer("ruina");
+  const image = { type: "image/gif", size: 20 * 1048576 };
+  const video = { type: "video/mp4", size: 250 * 1048576 };
+  const audio = { type: "audio/mpeg", size: 50 * 1048576 };
+  assert.equal(validateMedia([...Array(8).fill(image), video, audio]).length, 10);
+  for (const files of [
+    [video, video],
+    Array(11).fill(image),
+    [{ type: "text/html", size: 1 }],
+    ...[image, video, audio].map((f) => [{ ...f, size: f.size + 1 }]),
+  ])
+    assert.throws(() => validateMedia(files));
+});
+
+test("Ruina reserves all slots, returns one gallery or the raw file and cleans up failures", async () => {
+  const { publishMedia } = viewer("ruina");
+  for (const count of [1, 3, -1]) {
+    let slots = 0,
+      puts = 0,
+      deleted = 0;
+    const files = ["audio/mpeg", "image/gif", "video/mp4"].slice(0, Math.abs(count)).map((type) => ({ type, size: 1 }));
+    const run = publishMedia(
+      files,
+      async () => new Blob(["x"]),
+      "Bearer pat_test",
+      new AbortController().signal,
+      async (url, init) => {
+        assert.equal(init.headers.Authorization, "Bearer pat_test");
+        assert.equal(init.redirect, "error");
+        const path = new URL(url).pathname.slice(8);
+        if (init.method === "DELETE") {
+          deleted++;
+          return new Response();
+        }
+        if (path === "posts") return Response.json({ id: "abc" });
+        if (path === "uploads") {
+          assert.equal(JSON.parse(init.body).postId, "abc");
+          return Response.json({ id: String(++slots) });
+        }
+        if (init.method === "PUT") {
+          assert.equal(slots, files.length);
+          puts++;
+          return new Response();
+        }
+        if (path.startsWith("uploads/")) return Response.json({ status: count < 0 ? "failed" : "ready" });
+        assert.equal(path, "posts/abc");
+        return Response.json({
+          state: "published",
+          url: "/gallery",
+          items: files.map(() => ({ rawUrl: "/raw.mp3", url: "/page" })),
+        });
+      },
+    );
+    if (count < 0) {
+      await assert.rejects(run);
+      assert.equal(deleted, 2);
+    } else {
+      assert.equal(await run, "https://i.ruina.team/" + (count === 1 ? "raw.mp3" : "gallery"));
+      assert.equal(puts, count);
+    }
+  }
+});
+test("Ember release check compares numeric versions and rejects malformed tags", () => {
+  const { newerVersion } = require("../src/pages/updates.js");
+  assert.equal(newerVersion("v0.10.0", "0.9.9"), true);
+  assert.equal(newerVersion("v0.1.0", "0.1.0"), false);
+  assert.equal(newerVersion("0.1.1", "1.0.0"), false);
+  assert.throws(() => newerVersion("v1.0.0-beta", "0.1.0"));
 });

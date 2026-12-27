@@ -46,17 +46,17 @@ export function uploaderSettings(el, ru, twirAccount, fld, icon) {
 
   function showRuina() {
     const help = ru
-      ? "Создайте ключ для Chatterino в личном кабинете Ruina. До 20 МиБ на изображение."
-      : "Create a Chatterino key in your Ruina account. Up to 20 MiB per image.";
+      ? "Для картинок подойдёт ключ Chatterino. Для подборок, видео и аудио создайте ключ с правами upload, posts:read, posts:write, assets:read. До 10 файлов, из них одно видео. Картинка или GIF до 20 МиБ, аудио до 50 МиБ, видео до 250 МиБ."
+      : "Use a Chatterino key for images. For galleries, video and audio grant upload, posts:read, posts:write, assets:read. Up to 10 files including one video. Images and GIFs 20 MiB, audio 50 MiB, video 250 MiB.";
     if (embedded) {
-      details.append(hint(config.ruinaToken ? (ru ? "Ключ Chatterino сохранён" : "Chatterino key saved") : help));
+      details.append(hint(config.ruinaToken ? (ru ? "Ключ Ruina сохранён" : "Ruina key saved") : help));
       return;
     }
-    const token = field(ru ? "Ключ Chatterino" : "Chatterino key", config.ruinaToken, "password", "pat_…", help);
+    const token = field(ru ? "Ключ Ruina" : "Ruina key", config.ruinaToken, "password", "pat_…", "");
     const submit = button(ru ? "Сохранить ключ" : "Save key", async () => {
       const value = normalizeRuinaKey(token.value);
       if (!/^pat_\S+$/.test(value))
-        return fail(ru ? "Укажите ключ Chatterino с префиксом pat_" : "Enter a Chatterino key starting with pat_");
+        return fail(ru ? "Укажите ключ Ruina с префиксом pat_" : "Enter a Ruina key starting with pat_");
       try {
         if (!(await chrome.permissions.request(ruinaAccess)))
           return fail(ru ? "Разрешите доступ к i.ruina.team" : "Allow access to i.ruina.team");
@@ -67,7 +67,7 @@ export function uploaderSettings(el, ru, twirAccount, fld, icon) {
     });
     const clear =
       config.ruinaToken && button(ru ? "Удалить ключ" : "Remove key", () => save({ ...config, ruinaToken: "" }));
-    details.append(actions(clear || null, submit));
+    details.append(hint(help), actions(clear || null, submit));
   }
 
   function hint(text) {

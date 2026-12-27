@@ -1,3 +1,4 @@
+import { previewLine, sizePreview } from "./chat-preview.js";
 import { profileKeys, profileFor, shortcuts, chord } from "../common/personalization.js";
 
 export function personalizationBlocks(CPX, el, settings, settingInput) {
@@ -15,25 +16,22 @@ export function personalizationBlocks(CPX, el, settings, settingInput) {
     settings()[key] = rows;
   };
   function sample() {
-    const example = el("div", { class: "chat-sample" });
-    const line = (name, color, text) => el("div", null, [el("strong", { text: name, style: { color } }), text]);
-    const one = line("Ember", "#8ac7ff", tr("  Как вам стрим? ", "  Enjoying the stream? "));
-    const face = el("span", { text: "😎" });
-    one.append(face);
-    const two = line("Nova", "#ffd280", tr("  @Ember Привет!", "  @Ember Hello!"));
-    example.append(one, two);
+    const example = CPX.el("div", { class: "chat-sample chat-preview" });
+    const one = previewLine(CPX, "Ember", "var(--ember)", tr("Как вам стрим? ", "Enjoying the stream? "));
+    const face = CPX.el("span", { text: "😎" });
+    one.body.append(face);
+    const two = previewLine(CPX, "Nova", "var(--preview-nick, var(--sea))", tr("@Ember Привет!", "@Ember Hello!"));
+    example.append(one.line, two.line);
     function paint(v) {
-      const size = Number(v["chat.fontSize"]) || 14;
-      example.style.fontSize = size + "px";
-      example.style.maxWidth = v["chat.width"] + "px";
+      const size = sizePreview(example, v);
       face.style.fontSize = size * 1.6 * Number(v["emotes.size"]) + "px";
       face.style.verticalAlign = "middle";
       face.style.lineHeight = 1;
       face.style.marginBlock = v["chat.emoteGap"] + "px";
       face.style.display = "inline-block";
-      one.style.paddingBlock = two.style.paddingBlock = v["chat.lineGap"] + "px";
-      one.style.background = v["chat.stripes"] ? "#ffffff0d" : "";
-      two.style.background = v["chat.mentionHighlight"] ? v["chat.mentionColor"].slice(0, 7) + "80" : "transparent";
+      one.line.style.background = v["chat.stripes"] ? "var(--ember-wash)" : "";
+      two.line.classList.toggle("chat-preview__mention", v["chat.mentionHighlight"]);
+      two.line.style.setProperty("--mention", v["chat.mentionColor"]);
     }
     return { example, paint };
   }

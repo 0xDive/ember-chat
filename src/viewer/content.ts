@@ -1,3 +1,6 @@
+import { uploadMedia } from "./media-client";
+import { reviewMedia } from "./media-review";
+import { validateMedia } from "./ruina";
 import { localize, setViewerLanguage } from "./i18n";
 import { getPastedImages, serializeImage } from "./clipboard";
 import { captureInsertionPoint, findEditor, replaceText } from "./editor";
@@ -20,6 +23,7 @@ export default function installViewer() {
     if (!result?.ok) throw new Error(result?.error || localize("Uploader unavailable", "Загрузчик недоступен"));
     return result.url;
   }
+  let ruina = false;
   let busy = false;
   let confirmUpload = true;
 
@@ -31,6 +35,7 @@ export default function installViewer() {
       false, // Read saved exclusions before making any chat preview requests.
     );
     function sync(values: Record<string, unknown> = {}) {
+      ruina = values.ruina === true;
       setViewerLanguage(values["general.lang"]);
       confirmUpload = values["chat.confirmUpload"] !== false;
       uploads = values["chat.twir"] === true;
@@ -71,7 +76,7 @@ export default function installViewer() {
           height: rect.height + "px",
         });
         highlight.textContent = confirmUpload
-          ? localize("Drop to edit", "Отпустите для редактирования")
+          ? localize("Drop to review", "Отпустите для просмотра")
           : localize("Drop to upload publicly", "Отпустите для публичной загрузки");
         document.body.append(highlight);
       }
@@ -93,7 +98,10 @@ export default function installViewer() {
           : findEditor(composer) || findEditor(composer.querySelector('textarea,[contenteditable="true"]'));
       if (!editor) return;
       if (event.type === "dragover") {
-        if (data && Array.from(data.items).some((item) => item.kind === "file" && item.type.startsWith("image/"))) {
+        if (
+          data &&
+          Array.from(data.items).some((item) => item.kind === "file" && (ruina || item.type.startsWith("image/")))
+        ) {
           event.preventDefault();
           data.dropEffect = "copy";
           showDrop(composer);
@@ -101,7 +109,8 @@ export default function installViewer() {
         return;
       }
       clearDrop();
-      const files = getPastedImages(data);
+      const files = ruina && data?.files.length ? Array.from(data.files) : getPastedImages(data);
+      const media = ruina && (files.length > 1 || !files[0]?.type.startsWith("image/"));
       if (!files.length) return;
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -118,34 +127,45 @@ export default function installViewer() {
       busy = true;
       void (async () => {
         const urls: string[] = [];
-        let stage = localize("Validating images", "Проверка изображений");
+        let stage = localize("Checking files", "Проверка файлов");
         try {
-          for (const file of files) validateImage(file.type, file.size);
-          const review = confirmUpload;
-          for (const [index, file] of files.entries()) {
-            stage = localize("Uploading image", "Загрузка изображения") + " " + (index + 1) + "/" + files.length;
-            async function send(ready: File) {
-              const url = await upload(await serializeImage(ready));
-              originals.set(url, ready);
-              urls.push(url);
-            }
-            if (review) {
-              const count = urls.length;
-              await new Promise<void>((resolve) => {
-                openImageEditor(file, editor, send, resolve);
-              });
-              if (urls.length === count) break;
-            } else {
-              notify(
-                stage +
-                  localize(
-                    "… Anyone with the link can view this image.",
-                    "… Изображение будет доступно по публичной ссылке.",
-                  ),
-                [],
-                true,
-              );
-              await send(file);
+          if (ruina) validateMedia(files);
+          if (media) {
+            if (confirmUpload && !(await reviewMedia(files))) return;
+            validateMedia(files);
+            stage = localize("Uploading to Ruina", "Загрузка в Ruina");
+            notify(stage + "…", [], true);
+            urls.push(
+              await uploadMedia(files, (index) => notify(stage + " · " + (index + 1) + "/" + files.length, [], true)),
+            );
+          } else {
+            for (const file of files) validateImage(file.type, file.size);
+            const review = confirmUpload;
+            for (const [index, file] of files.entries()) {
+              stage = localize("Uploading image", "Загрузка изображения") + " " + (index + 1) + "/" + files.length;
+              async function send(ready: File) {
+                const url = await upload(await serializeImage(ready));
+                originals.set(url, ready);
+                urls.push(url);
+              }
+              if (review) {
+                const count = urls.length;
+                await new Promise<void>((resolve) => {
+                  openImageEditor(file, editor, send, resolve);
+                });
+                if (urls.length === count) break;
+              } else {
+                notify(
+                  stage +
+                    localize(
+                      "… Anyone with the link can view this image.",
+                      "… Изображение будет доступно по публичной ссылке.",
+                    ),
+                  [],
+                  true,
+                );
+                await send(file);
+              }
             }
           }
           if (!urls.length) return;

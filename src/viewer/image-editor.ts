@@ -30,6 +30,7 @@ export function openImageEditor(
   opener: HTMLElement,
   upload: (file: File) => Promise<HTMLElement | void>,
   onClosed?: () => void,
+  actionLabel?: string,
 ): () => void {
   const owner = opener.ownerDocument;
   if (!owner.body) throw new Error("Missing document body");
@@ -251,7 +252,7 @@ export function openImageEditor(
     save.disabled = disabled;
     save.textContent = uploading
       ? localize("Uploading…", "Загрузка…")
-      : localize("Upload edited image", "Загрузить результат");
+      : actionLabel ?? localize("Upload edited image", "Загрузить результат");
     cropButton.setAttribute("aria-pressed", String(tool === "crop"));
     drawButton.setAttribute("aria-pressed", String(tool === "draw"));
     arrowButton.setAttribute("aria-pressed", String(tool === "arrow"));
@@ -454,7 +455,7 @@ export function openImageEditor(
     redoButton,
     resetButton,
   );
-  const save = button(localize("Upload edited image", "Загрузить результат"), () => {
+  const save = button(actionLabel ?? localize("Upload edited image", "Загрузить результат"), () => {
     if (!loaded || uploading || gesture) return;
     if (crop) {
       message(

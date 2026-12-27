@@ -156,7 +156,7 @@ export function createNotice(
     for (const [index, url] of urls.entries()) {
       const upload = document.createElement("div");
       const imageUrl = getChatPreviewUrl(url);
-      if (imageUrl) {
+      if (imageUrl && (!editing || editing.files.has(url))) {
         const preview = document.createElement("a");
         preview.className = "preview";
         preview.href = imageUrl;
@@ -210,7 +210,7 @@ export function createNotice(
             );
           });
         } else bindImageViewer(preview, image);
-        // A Chatterino postUrl can point to an HTML page or a file still processing.
+        // Ruina may still be processing the file.
         // Use the local image for the editor until the public link is ready.
         if (file && new URL(imageUrl).hostname === "i.ruina.team") {
           const source = URL.createObjectURL(file);

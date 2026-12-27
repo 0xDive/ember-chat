@@ -56,8 +56,8 @@ export function selectedUploader(config: Uploaders, twirToken?: string) {
     if (!/^pat_\S+$/.test(token))
       throw new Error(
         localize(
-          "Set your Ruina Chatterino key (pat_…) in Chat → Image uploads.",
-          "Укажите ключ Chatterino для Ruina (pat_…) в разделе «Чат → Загрузка изображений».",
+          "Set your Ruina Chatterino key (pat_…) in Chat → Media uploads.",
+          "Укажите ключ Chatterino для Ruina (pat_…) в разделе «Чат → Загрузка медиа».",
         ),
       );
     return {
@@ -65,7 +65,7 @@ export function selectedUploader(config: Uploaders, twirToken?: string) {
       name: "Ruina",
       endpoint: ruinaEndpoint,
       field: "file",
-      path: "postUrl",
+      path: "url",
       header: "Authorization",
       value: "Bearer " + token,
     };

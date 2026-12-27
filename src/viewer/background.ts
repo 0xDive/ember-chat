@@ -1,3 +1,4 @@
+import { registerMedia } from "./media-port";
 import { localize, setViewerLanguage } from "./i18n";
 import { getPreviewPageUrl, resolvePreviewPage } from "./preview-page";
 import { createPreviewFilter, normalizeDomainList } from "./preview-filters";
@@ -20,6 +21,7 @@ const auth = createTwirAuth({
 });
 
 export function registerBackground() {
+  registerMedia(activeTabs);
   browser.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
     if (message && typeof message === "object" && "type" in message && message.type === "preview-image") {
       const url = getPreviewPageUrl("url" in message && message.url);
@@ -81,7 +83,7 @@ async function handleUpload(
   try {
     const { settings, uploaders = defaults } = await browser.storage.local.get(["settings", "uploaders"]);
     setViewerLanguage(settings?.["general.lang"]);
-    if (settings?.["chat.twir"] !== true) throw new Error("Image uploads disabled");
+    if (settings?.["chat.twir"] !== true) throw new Error("Media uploads disabled");
     const permissions = await browser.permissions.getAll();
     if (permissions.data_collection && !permissions.data_collection.includes("websiteContent"))
       throw new Error("Enable website content sharing in Ember settings.");
